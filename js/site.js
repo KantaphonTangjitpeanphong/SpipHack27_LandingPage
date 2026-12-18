@@ -85,38 +85,130 @@ function formatBkk(iso, withTime) {
   return new Intl.DateTimeFormat("en-GB", opts).format(new Date(iso)).replace(" at ", ", ");
 }
 
+// The tile countdown (kept from the old site, in the new colours): one square per day from
+// COUNTDOWN_START to the date it counts to, 19 to a row. Days gone by are lit in the gradient
+// colour of their column, today's square has a glowing outline, days to come stay dark.
+// The colons blink and each seconds digit drops in from the top.
+const COUNTDOWN_START = "2026-09-17T00:00:00+07:00"; // first organiser meeting
+const CD_COLS = 19; // 10 on phones, so the squares stay big enough to see
+const CD_STOPS = [[87, 85, 135], [194, 71, 163], [234, 70, 85], [250, 92, 21]]; // #575587 #c247a3 #ea4655 #fa5c15
+
+function cdColour(t) {
+  const x = t * (CD_STOPS.length - 1);
+  const i = Math.min(Math.floor(x), CD_STOPS.length - 2);
+  const f = x - i;
+  return CD_STOPS[i].map((v, k) => Math.round(v + (CD_STOPS[i + 1][k] - v) * f));
+}
+
 function initCountdowns() {
   const roots = $$("[data-countdown]");
   if (!roots.length) return;
   const pad = (n, w = 2) => String(n).padStart(w, "0");
+  const DAY = 86400000;
+  const start = new Date(COUNTDOWN_START).getTime();
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let target = null;
 
-  function tick() {
+  const stateOf = new Map(); // per root: grid cells, seconds slots, last day
+  roots.forEach((root) => {
+    const st = { cells: [], lastDay: -1, slots: null, targetId: null };
+    const sec = $("[data-cd=seconds]", root);
+    if (root.hasAttribute("data-tiles") && sec) {
+      st.slots = [0, 1].map(() => {
+        const slot = document.createElement("span");
+        slot.className = "cd-digit";
+        slot.append(document.createElement("span"));
+        return slot;
+      });
+      sec.replaceChildren(...st.slots);
+    }
+    stateOf.set(root, st);
+  });
+
+  function buildGrid(root, st) {
+    const grid = $("[data-cd-grid]", root);
+    if (!grid) return;
+    const total = Math.max(1, Math.ceil((new Date(target.at).getTime() - start) / DAY));
+    const cols = window.matchMedia("(max-width: 600px)").matches ? 10 : CD_COLS;
+    grid.style.setProperty("--cd-cols", cols);
+    st.cells = Array.from({ length: total }, (_, i) => {
+      const cell = document.createElement("span");
+      cell.className = "cd-cell";
+      const [r, g, b] = cdColour((i % cols) / (cols - 1));
+      cell.dataset.past = `rgb(${r}, ${g}, ${b})`;
+      return cell;
+    });
+    grid.replaceChildren(...st.cells);
+    st.lastDay = -1;
+    const when = $("[data-cd-when]", root);
+    if (when) {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(target.at));
+      const p = (t) => parts.find((x) => x.type === t).value;
+      when.textContent = `${p("day")}.${p("month")}.${p("year")} ${p("hour")}:${p("minute")} ICT`;
+    }
+    const title = $("[data-cd-title]", root);
+    if (title) title.textContent = target.label;
+  }
+
+  function setSeconds(st, el, text, animate) {
+    if (!st.slots) { el.textContent = text; return; }
+    [...text].forEach((ch, i) => {
+      const slot = st.slots[i];
+      $$(".is-out", slot).forEach((x) => x.remove());
+      const cur = slot.lastElementChild;
+      if (cur.textContent === ch) return;
+      if (!animate || reduceMotion.matches || document.hidden) { cur.textContent = ch; return; }
+      cur.className = "is-out";
+      cur.setAttribute("aria-hidden", "true");
+      cur.addEventListener("animationend", () => cur.remove(), { once: true });
+      const nxt = document.createElement("span");
+      nxt.className = "is-in";
+      nxt.textContent = ch;
+      slot.append(nxt);
+    });
+  }
+
+  function tick(animate) {
     const now = Date.now();
     if (!target || new Date(target.at).getTime() <= now) target = nextDate(now);
     roots.forEach((root) => {
+      const st = stateOf.get(root);
       if (!target) {
         root.classList.add("is-done");
         $("[data-cd-label]", root).textContent = "SPIP Hack 2027 has happened. Thank you for taking part!";
         return;
       }
+      if (st.targetId !== target.id) { st.targetId = target.id; buildGrid(root, st); }
       const left = new Date(target.at).getTime() - now;
       const s = Math.max(0, Math.floor(left / 1000));
       const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-      $("[data-cd=days]", root).textContent = pad(d);
+      $("[data-cd=days]", root).textContent = st.slots ? pad(d, 3) : pad(d);
       $("[data-cd=hours]", root).textContent = pad(h);
       $("[data-cd=minutes]", root).textContent = pad(m);
-      $("[data-cd=seconds]", root).textContent = pad(s % 60);
+      setSeconds(st, $("[data-cd=seconds]", root), pad(s % 60), animate);
       const label = $("[data-cd-label]", root);
       const text = `${target.label} · ${formatBkk(target.at, true)} (Bangkok time)`;
       if (label.textContent !== text) label.textContent = text;
       const clock = $("[data-cd-clock]", root);
       const aria = `${d} days, ${h} hours and ${m} minutes ${target.cd}`;
       if (clock.getAttribute("aria-label") !== aria) clock.setAttribute("aria-label", aria);
+      if (st.cells.length) {
+        const day = Math.min(st.cells.length, Math.max(0, Math.floor((now - start) / DAY)));
+        if (day !== st.lastDay) {
+          st.cells.forEach((cell, i) => {
+            cell.style.background = i < day ? cell.dataset.past : "";
+            cell.classList.toggle("is-today", i === day);
+          });
+          st.lastDay = day;
+        }
+      }
     });
   }
-  tick();
-  setInterval(tick, 1000);
+  tick(false);
+  // Tick just after each second turns over, so the digits change in time with the colons
+  $$("[data-cd-clock]").forEach((c) => c.style.setProperty("--cd-blink-delay", -(Date.now() % 1000) + "ms"));
+  const loop = () => setTimeout(() => { tick(true); loop(); }, 1000 - (Date.now() % 1000) + 15);
+  loop();
 }
 
 /* ---------- Timeline: mark past, current and next dates ---------- */
@@ -199,6 +291,13 @@ function initBanner() {
   $$("source[data-open-srcset]").forEach((s) => { s.srcset = s.dataset.openSrcset; });
 }
 
+/* ---------- Before / after the Pre-Hack opens: swap [data-phase] text ---------- */
+function initPhase() {
+  const open = KEY_DATES.find((d) => d.id === "open");
+  const isOpen = Boolean(open) && Date.now() >= new Date(open.at).getTime();
+  $$("[data-phase]").forEach((el) => { el.hidden = (el.dataset.phase === "after") !== isOpen; });
+}
+
 /* ---------- Footer year ---------- */
 function initYear() {
   $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
@@ -206,6 +305,7 @@ function initYear() {
 
 initLinks();
 initBanner();
+initPhase();
 initHeader();
 initCountdowns();
 initTimelines();
