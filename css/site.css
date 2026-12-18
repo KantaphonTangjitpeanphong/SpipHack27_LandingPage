@@ -1158,3 +1158,53 @@ html { overflow-x: clip; }
   .member--lead .member__photo { width: 128px; height: 128px; }
   .members--leads { gap: 32px 20px; }
 }
+
+/* =================================================================
+   COMPACT PASS (Kasira, 19 Dec: less wasted space, no long lists)
+   ================================================================= */
+.section { padding: clamp(52px, 6.5vw, 96px) 0; }
+.section--tight { padding: clamp(32px, 4vw, 56px) 0; }
+.section__head { margin-bottom: clamp(28px, 3.6vw, 48px); }
+.h-section { font-size: clamp(2.1rem, 4.6vw, 3.8rem); }
+.steps { margin-top: clamp(36px, 5vw, 60px); }
+.why { gap: clamp(30px, 4vw, 48px) clamp(28px, 5vw, 72px); }
+.cta { padding: clamp(70px, 9vw, 120px) 0 clamp(260px, 30vw, 420px); }
+.page-hero { padding: calc(var(--header-h) + clamp(36px, 5vw, 70px)) 0 clamp(190px, 21vw, 290px); }
+.faq-group + .faq-group { margin-top: 36px; }
+.faq summary { padding: 16px 0; }
+.tl:not(.tl--h) { gap: 36px; }
+.rules li { padding: 20px 0; }
+.bars { gap: 24px; }
+.prizes { margin-bottom: clamp(40px, 5vw, 64px); }
+.site-footer { margin-top: 0; }
+
+/* Team: three columns, one per lead, members as a tight grid of small photos */
+.branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 40px); }
+.branch { position: relative; padding-top: 4px; }
+.branch + .branch::before { content: ""; position: absolute; left: calc(-1 * clamp(10px, 1.5vw, 20px)); top: 6%; bottom: 6%; width: 1px; background: linear-gradient(180deg, transparent, rgba(194, 71, 163, 0.7), rgba(250, 92, 21, 0.6), transparent); }
+.branch__lead { display: grid; grid-template-columns: 76px 1fr; grid-template-rows: auto auto auto; column-gap: 14px; align-items: center; margin-bottom: 18px; }
+.branch__lead img { grid-row: span 3; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--g4), 0 0 22px rgba(250, 92, 21, 0.5); }
+.branch__name { font: 700 1.08rem/1.2 var(--font-display); align-self: end; }
+.branch__role { font: 600 0.66rem/1.3 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--yellow); }
+.branch__groups { font-size: 0.8rem; color: var(--faint); align-self: start; }
+.minis { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; }
+.mini { display: grid; justify-items: center; text-align: center; gap: 2px; }
+.mini img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; box-shadow: 0 0 0 1.5px var(--g2), 0 0 14px rgba(194, 71, 163, 0.4); transition: box-shadow 0.25s; }
+.mini:hover img { box-shadow: 0 0 0 1.5px var(--cyan), 0 0 16px rgba(35, 255, 222, 0.6); }
+.mini__name { font: 600 0.8rem/1.2 var(--font-display); }
+.mini__role { font: 600 0.58rem/1.2 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); }
+.team-sec { margin-top: 30px; padding-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; position: relative; font: 600 0.92rem/1.2 var(--font-display); }
+.team-sec::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(194, 71, 163, 0.6), rgba(250, 92, 21, 0.5), transparent); }
+.team-sec__label { font: 600 0.72rem/1 var(--font-mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--yellow); }
+.team-sec__p { display: inline-flex; align-items: center; gap: 10px; }
+.team-sec__p img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--g2); }
+@media (max-width: 900px) {
+  .branches { grid-template-columns: 1fr; gap: 30px; }
+  .branch + .branch::before { left: 0; right: 0; top: -15px; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, rgba(194, 71, 163, 0.6), transparent); }
+  .minis { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 420px) { .minis { grid-template-columns: repeat(3, 1fr); } }
+/* Home teaser: smaller leads in one row */
+#team .member--lead { width: 160px; }
+#team .member--lead .member__photo { width: 120px; height: 120px; }
+#team .members--leads { gap: 24px clamp(20px, 4vw, 48px); }
