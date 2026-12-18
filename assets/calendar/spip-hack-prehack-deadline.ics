@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SPIP Hack 2027//Pre-Hack deadline//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:prehack-deadline-2027@hackathon.spip.in.th
+DTSTAMP:20261219T000000Z
+DTSTART:20270214T160000Z
+DTEND:20270214T165900Z
+SUMMARY:SPIP Hack 2027: Pre-Hack submission deadline (23:59)
+DESCRIPTION:Submit your Pre-Hack proposal online\, in English\, by 23:59 Bangkok time. Late submissions may not be accepted. Details: https://hackathon.spip.in.th/timeline.html
+URL:https://hackathon.spip.in.th/timeline.html
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:SPIP Hack Pre-Hack deadline tomorrow at 23:59
+TRIGGER:-P1D
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:SPIP Hack Pre-Hack deadline tonight at 23:59
+TRIGGER:-PT3H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
