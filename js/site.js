@@ -1,0 +1,215 @@
+/* =================================================================
+   SPIP Hack 2027: shared code for the redesigned pages
+   (index.html, rules.html, timeline.html, status.html).
+   Header menu, Register / rulebook links, key dates, countdown,
+   road-to-the-final timeline, FAQ accordion and scroll reveal.
+   ================================================================= */
+"use strict";
+
+const $  = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+document.documentElement.classList.replace("no-js", "js");
+
+/* ▼▼▼ ★ LINKS: EDIT HERE ▼▼▼ */
+const SITE = {
+  // The Pre-Hack submission form (Google Forms). This is the form's public "viewform"
+  // address, not the /edit one, so anyone can open it. If it is emptied, every Register
+  // button goes to the "How do we register?" FAQ answer instead.
+  REGISTER_URL: "https://docs.google.com/forms/d/1lhr6hq8SEx5Mb8Eyuez7zE1BIL3yduJbYvxj2LiocHg/viewform",
+  // ★ TODO: save the approved rulebook PDF at this path (or paste a full Google Drive link).
+  RULEBOOK_URL: "assets/rulebook/spip-hack-2027-rulebook.pdf",
+  INSTAGRAM_URL: "https://instagram.com/spip.hack",
+};
+
+/* ▼▼▼ ★ KEY DATES (Bangkok time, UTC+7). The countdown and timeline read these. ▼▼▼
+   `at` is the moment the countdown counts to. `end` (optional) is when a date range ends,
+   so the timeline keeps it as "Happening now" until then. Keep in step with the FAQ. */
+const KEY_DATES = [
+  { id: "open",      at: "2026-12-20T12:00:00+07:00",                                   label: "Pre-Hack opens",              cd: "until the Pre-Hack opens" },
+  // Deadline 14 Feb 2027, confirmed by Kasira 19 Dec (rulebook v3 said 13 Feb). ★ TODO: confirm the closing time; 23:59 is a guess.
+  { id: "deadline",  at: "2027-02-14T23:59:00+07:00",                                   label: "Pre-Hack submission deadline", cd: "until Pre-Hack submissions close" },
+  { id: "judging",   at: "2027-02-15T00:00:00+07:00", end: "2027-02-21T00:00:00+07:00", label: "Pre-Hack judging",             cd: "until Pre-Hack judging starts" },
+  { id: "finalists", at: "2027-02-21T00:00:00+07:00",                                   label: "15 finalist teams announced",  cd: "until the finalists are announced" },
+  { id: "briefing",  at: "2027-02-22T00:00:00+07:00", end: "2027-03-01T00:00:00+07:00", label: "Finalist briefing",            cd: "until the finalist briefing" },
+  { id: "final",     at: "2027-03-13T09:00:00+07:00", end: "2027-03-15T00:00:00+07:00", label: "The Final, on-site at SPIP",   cd: "until the Final" },
+];
+
+/* ---------- Register and rulebook links ---------- */
+function initLinks() {
+  const reg = /^https:\/\/\S+$/.test(SITE.REGISTER_URL);
+  $$("a[data-register]").forEach((a) => {
+    if (reg) {
+      a.href = SITE.REGISTER_URL;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    } else {
+      a.href = "timeline.html#faq-register";
+    }
+  });
+  $$("a[data-rulebook]").forEach((a) => { a.href = SITE.RULEBOOK_URL; });
+}
+
+/* ---------- Header: scrolled state and mobile menu ---------- */
+function initHeader() {
+  const header = $(".site-header");
+  if (!header) return;
+  const toggle = $(".nav-toggle", header);
+  const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  const setOpen = (open) => {
+    header.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.body.classList.toggle("is-locked", open);
+  };
+  toggle.addEventListener("click", () => setOpen(!header.classList.contains("is-open")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && header.classList.contains("is-open")) { setOpen(false); toggle.focus(); }
+  });
+  $$(".nav a", header).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  window.matchMedia("(min-width: 960px)").addEventListener("change", () => setOpen(false));
+}
+
+/* ---------- Countdown to the next key date ---------- */
+// Any element with data-countdown gets filled in. It counts to the next date in KEY_DATES
+// that hasn't happened yet, and moves on to the following one by itself.
+function nextDate(now = Date.now()) {
+  return KEY_DATES.find((d) => new Date(d.at).getTime() > now) || null;
+}
+
+function formatBkk(iso, withTime) {
+  const opts = { timeZone: "Asia/Bangkok", day: "numeric", month: "long", year: "numeric" };
+  if (withTime) Object.assign(opts, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return new Intl.DateTimeFormat("en-GB", opts).format(new Date(iso)).replace(" at ", ", ");
+}
+
+function initCountdowns() {
+  const roots = $$("[data-countdown]");
+  if (!roots.length) return;
+  const pad = (n, w = 2) => String(n).padStart(w, "0");
+  let target = null;
+
+  function tick() {
+    const now = Date.now();
+    if (!target || new Date(target.at).getTime() <= now) target = nextDate(now);
+    roots.forEach((root) => {
+      if (!target) {
+        root.classList.add("is-done");
+        $("[data-cd-label]", root).textContent = "SPIP Hack 2027 has happened. Thank you for taking part!";
+        return;
+      }
+      const left = new Date(target.at).getTime() - now;
+      const s = Math.max(0, Math.floor(left / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+      $("[data-cd=days]", root).textContent = pad(d);
+      $("[data-cd=hours]", root).textContent = pad(h);
+      $("[data-cd=minutes]", root).textContent = pad(m);
+      $("[data-cd=seconds]", root).textContent = pad(s % 60);
+      const label = $("[data-cd-label]", root);
+      const text = `${target.label} · ${formatBkk(target.at, true)} (Bangkok time)`;
+      if (label.textContent !== text) label.textContent = text;
+      const clock = $("[data-cd-clock]", root);
+      const aria = `${d} days, ${h} hours and ${m} minutes ${target.cd}`;
+      if (clock.getAttribute("aria-label") !== aria) clock.setAttribute("aria-label", aria);
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* ---------- Timeline: mark past, current and next dates ---------- */
+function initTimelines() {
+  const now = Date.now();
+  const next = nextDate(now);
+  $$("[data-timeline] [data-date]").forEach((li) => {
+    const d = KEY_DATES.find((k) => k.id === li.dataset.date);
+    if (!d) return;
+    const start = new Date(d.at).getTime();
+    const end = d.end ? new Date(d.end).getTime() : start;
+    let state = "upcoming";
+    if (now >= start && now < end) state = "now";
+    else if (now >= end) state = "done";
+    else if (next && next.id === d.id) state = "next";
+    li.dataset.state = state;
+    const tag = $(".tl__state", li);
+    if (tag) tag.textContent = { done: "Done", now: "Happening now", next: "Up next", upcoming: "" }[state];
+  });
+}
+
+/* ---------- FAQ accordion (native <details>, one open at a time per group) ---------- */
+function initAccordion() {
+  $$("[data-accordion]").forEach((group) => {
+    const items = $$("details", group);
+    items.forEach((det) => det.addEventListener("toggle", () => {
+      if (det.open) items.forEach((o) => { if (o !== det) o.open = false; });
+    }));
+  });
+  // Open the answer a link points at (e.g. timeline.html#faq-register)
+  const openFromHash = () => {
+    const el = location.hash && document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === "DETAILS") { el.open = true; el.scrollIntoView({ block: "center" }); }
+  };
+  openFromHash();
+  window.addEventListener("hashchange", openFromHash);
+}
+
+/* ---------- Scroll reveal (skipped when reduced motion is on) ---------- */
+function initReveal() {
+  const els = $$("[data-reveal]");
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    els.forEach((el) => el.classList.add("is-in"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  els.forEach((el) => io.observe(el));
+}
+
+/* ---------- Rubric bars: tabs between Pre-Hack and Final ---------- */
+function initTabs() {
+  $$("[data-tabs]").forEach((root) => {
+    const tabs = $$("[role=tab]", root);
+    const select = (tab) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute("aria-selected", String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!dir) return;
+        const n = tabs[(i + dir + tabs.length) % tabs.length];
+        select(n); n.focus();
+      });
+    });
+  });
+}
+
+/* ---------- Hero banner: switch to the "Pre-Hack is open" artwork once it opens ---------- */
+function initBanner() {
+  const open = KEY_DATES.find((d) => d.id === "open");
+  if (!open || Date.now() < new Date(open.at).getTime()) return;
+  $$("source[data-open-srcset]").forEach((s) => { s.srcset = s.dataset.openSrcset; });
+}
+
+/* ---------- Footer year ---------- */
+function initYear() {
+  $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
+}
+
+initLinks();
+initBanner();
+initHeader();
+initCountdowns();
+initTimelines();
+initAccordion();
+initTabs();
+initReveal();
+initYear();
