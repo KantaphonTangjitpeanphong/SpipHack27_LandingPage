@@ -1104,3 +1104,26 @@ html { overflow-x: clip; }
 .tl--h .cal__btn { min-height: 34px; padding: 0 12px; font-size: 0.68rem; }
 @media (min-width: 800px) { .tl:not(.tl--h) .cal { grid-column: 2; } }
 .cal__btn { white-space: nowrap; }
+
+/* Poster blended into the scene (Kasira, 19 Dec: "more embedded"): no frame or glow box,
+   the edges fade into the sky and the poster's dark background lets the sunset through. */
+.poster { width: min(100% + 2 * var(--pad), 1280px); margin-inline: calc(-1 * var(--pad)); }
+.poster::before, .poster::after { display: none; }
+.poster img {
+  border-radius: 0;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(120% 115% at 50% 48%, #000 52%, rgba(0, 0, 0, 0.6) 66%, transparent 80%);
+  mask-image: radial-gradient(120% 115% at 50% 48%, #000 52%, rgba(0, 0, 0, 0.6) 66%, transparent 80%);
+}
+.poster img {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 97%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 97%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 84%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 700px) {
+  .poster img {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent), linear-gradient(180deg, transparent, #000 6%, #000 90%, transparent);
+  }
+}
