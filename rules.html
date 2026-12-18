@@ -63,13 +63,13 @@
     <!-- ===================== DOWNLOAD ===================== -->
     <section class="section--tight" aria-label="Download the rulebook">
       <div class="wrap download">
-        <!-- ★ TODO: the rulebook PDF. Save it as assets/rulebook/spip-hack-2027-rulebook.pdf,
-             or paste a full link in SITE.RULEBOOK_URL in js/site.js (all rulebook links follow it). -->
+        <!-- ★ RULEBOOK: assets/rulebook/spip-hack-2027-rulebook.pdf (v0.5x, added 19 Dec 2026).
+             To update it, save the new PDF over that file. All rulebook links follow SITE.RULEBOOK_URL in js/site.js. -->
         <a class="btn btn--primary" href="assets/rulebook/spip-hack-2027-rulebook.pdf" data-rulebook download>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
           Download Full Rulebook (PDF)
         </a>
-        <p class="download__note"><span class="todo">TODO: rulebook PDF coming from Kasira.</span> Draft based on Participant Rulebook v3, subject to school approval.</p>
+        <p class="download__note">SPIP Hack 2027 Participant Rulebook (v0.5x, 15 pages). The latest approved rulebook always takes precedence.</p>
       </div>
     </section>
 
@@ -86,9 +86,9 @@
           <li><span class="rules__n">01</span><h3>Teams of 2&ndash;4</h3><p>Every team needs 2 to 4 students. Teammates can come from different schools and year groups.</p></li>
           <li><span class="rules__n">02</span><h3>Who can enter</h3><p>Students in Year 9 / Grade 8 / M.2 or above at an international, bilingual, English-program or Thai secondary school.</p></li>
           <li><span class="rules__n">03</span><h3>Your own work</h3><p>No plagiarism or made-up data. You can use public research and tools, as long as you credit them.</p></li>
-          <li><span class="rules__n">04</span><h3>AI tools, carefully</h3><p>AI may be used where the competition allows. Your team stays responsible for accuracy and originality. Final AI rules come before the Pre-Hack opens.</p></li>
+          <li><span class="rules__n">04</span><h3>Use AI, and say how</h3><p>AI tools are allowed for learning, research and polish. Disclose which tools you used and for what. Never use AI to invent data, sources or results.</p></li>
           <li><span class="rules__n">05</span><h3>English only</h3><p>Both the Pre-Hack proposal and the final presentation are in English.</p></li>
-          <li><span class="rules__n">06</span><h3>Up to 3 teams per school</h3><p>Proposals are ranked first. The school limit is applied only after ranking.</p></li>
+          <li><span class="rules__n">06</span><h3>฿300 per team</h3><p>Registration costs ฿300 per team. Register and pay before you submit; payment steps come through the registration form.</p></li>
         </ol>
       </div>
     </section>
@@ -96,15 +96,14 @@
     <hr class="rule">
 
     <!-- ===================== RUBRIC ===================== -->
-    <!-- ★ Weights copied from the current rubric page (Participant Rulebook v3, draft).
-         Check them against the approved rulebook and change the numbers (style="--w:..")
-         and the pts text together. -->
+    <!-- ★ Weights from Participant Rulebook v0.5x (sections 7 and 9). If they change, edit the
+         numbers in PRE / FIN together. -->
     <section class="section" id="rubric" aria-labelledby="rubric-title">
       <div class="wrap">
         <div class="section__head" data-reveal>
           <p class="eyebrow">Judging</p>
           <h2 class="h-section" id="rubric-title">How you'll be judged</h2>
-          <p class="lede">Each round is scored out of 100. In the Pre-Hack, judges don't see which school you're from.</p>
+          <p class="lede">Each round is scored out of 100. In the Pre-Hack, judges score your initial idea: a finished prototype isn't expected.</p>
         </div>
         <div data-tabs data-reveal>
           <div class="tabs" role="tablist" aria-label="Round">
@@ -181,7 +180,7 @@
             <p class="draft-note">Proposed format: a 5-minute presentation and 5 minutes of Q&amp;A, confirmed at the finalist briefing. If teams tie: Innovation, then Feasibility, then Impact, then Problem Understanding.</p>
           </div>
         </div>
-        <p class="draft-note"><strong>Draft weights</strong> from Participant Rulebook v3. <span class="todo">TODO: confirm against the approved rulebook.</span> Judges' decisions are final.</p>
+        <p class="draft-note">Weights from the Participant Rulebook. Judges' decisions on scores, rankings and awards are final.</p>
       </div>
     </section>
 
@@ -193,33 +192,34 @@
         <div class="section__head section__head--center" data-reveal>
           <p class="eyebrow">Prizes</p>
           <h2 class="h-section" id="prizes-title">฿10,000 prize pool</h2>
-          <p class="lede">For the top 3 teams, plus certificates for every participant. Special awards may be added before the Final.</p>
+          <p class="lede">Cash prizes for the top 3 teams. Two special awards come with a certificate of recognition, and participants receive certificates.</p>
         </div>
         <div class="prizes" data-reveal>
           <div class="prize prize--2"><span class="prize__place">2nd place</span><span class="prize__amt">฿3,000</span></div>
           <div class="prize prize--1"><span class="prize__place">1st place</span><span class="prize__amt">฿5,000</span></div>
           <div class="prize prize--3"><span class="prize__place">3rd place</span><span class="prize__amt">฿2,000</span></div>
         </div>
+        <ul class="why" data-reveal>
+          <li><span class="why__n">★</span><h3>Most Innovative Award</h3><p>For exceptional creativity, originality and a distinctive approach to a real-world problem. Certificate of recognition.</p></li>
+          <li><span class="why__n">★</span><h3>Best Community Impact Award</h3><p>For the strongest potential to create meaningful, practical change for a community. Certificate of recognition.</p></li>
+        </ul>
       </div>
     </section>
 
     <hr class="rule">
 
     <!-- ===================== JUDGES ===================== -->
-    <!-- ★ TODO: judges. Replace each placeholder with a name and role, and swap the
-         gradient circle for <img class="judge__avatar" src="assets/judges/NAME.webp" alt=""> -->
+    <!-- ★ JUDGES: one <li class="judge"> per judge. For a photo, replace the initials circle with
+         <img class="judge__avatar" src="assets/judges/NAME.webp" width="168" height="168" alt=""> -->
     <section class="section" id="judges" aria-labelledby="judges-title">
       <div class="wrap">
         <div class="section__head" data-reveal>
           <p class="eyebrow">The panel</p>
           <h2 class="h-section" id="judges-title">Judges</h2>
-          <p class="lede">The panel will be announced before the Final.</p>
+          <p class="lede">More judges will be announced before the Final.</p>
         </div>
         <ul class="judges" data-reveal>
-          <li class="judge"><span class="judge__avatar" aria-hidden="true"></span><span class="judge__name todo">TODO: Judge name</span><span class="judge__role">Role, organisation</span></li>
-          <li class="judge"><span class="judge__avatar" aria-hidden="true"></span><span class="judge__name todo">TODO: Judge name</span><span class="judge__role">Role, organisation</span></li>
-          <li class="judge"><span class="judge__avatar" aria-hidden="true"></span><span class="judge__name todo">TODO: Judge name</span><span class="judge__role">Role, organisation</span></li>
-          <li class="judge"><span class="judge__avatar" aria-hidden="true"></span><span class="judge__name todo">TODO: Judge name</span><span class="judge__role">Role, organisation</span></li>
+          <li class="judge"><span class="judge__avatar judge__avatar--initials" aria-hidden="true">PC</span><span class="judge__name">Parin Chaivisuthangkura</span><span class="judge__role">Srinakharinwirot University</span><span class="judge__bio">Teaches and researches tools for detecting viral and bacterial diseases in shrimp. Ph.D. in Cell and Molecular Biology, University of Connecticut.</span></li>
         </ul>
         <p style="margin-top:40px">Questions about judging? See the <a href="timeline.html#faq">FAQ</a>, message <a href="https://instagram.com/spip.hack" target="_blank" rel="noopener noreferrer">@spip.hack</a> or email <a href="mailto:hackathon@spip.in.th">hackathon@spip.in.th</a>.</p>
       </div>
@@ -290,6 +290,6 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=1"></script>
+  <script src="js/site.js?v=2"></script>
 </body>
 </html>

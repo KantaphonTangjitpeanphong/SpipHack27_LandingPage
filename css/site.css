@@ -319,14 +319,14 @@ strong { color: #fff; font-weight: 600; }
 }
 
 /* ---------- Big glowing fact numbers ---------- */
-.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 4vw, 56px); margin-top: clamp(36px, 5vw, 56px); }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(28px, 4vw, 56px); margin-top: clamp(36px, 5vw, 56px); }
 .fact { display: grid; gap: 10px; justify-items: center; text-align: center; position: relative; }
 .fact + .fact::before {
   content: ""; position: absolute; left: calc(-1 * clamp(14px, 2vw, 28px)); top: 10%; bottom: 10%; width: 1px;
   background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.25), transparent);
 }
 .fact__num {
-  font: 700 clamp(3.4rem, 9vw, 6.6rem)/0.95 var(--font-display);
+  font: 700 clamp(3rem, 5.4vw, 4.8rem)/0.95 var(--font-display);
   letter-spacing: -0.02em;
   background: linear-gradient(180deg, #fff 10%, var(--yellow) 45%, var(--g4) 95%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -336,6 +336,10 @@ strong { color: #fff; font-weight: 600; }
 .fact__num small { font-size: 0.42em; letter-spacing: 0; margin-left: 4px; }
 .fact__lbl { font: 600 1.05rem/1.3 var(--font-display); }
 .fact__note { color: var(--faint); font-size: 0.85em; }
+@media (max-width: 960px) and (min-width: 721px) {
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .fact:nth-child(odd)::before { display: none; }
+}
 @media (max-width: 720px) {
   .facts { grid-template-columns: 1fr; }
   .fact + .fact::before { left: 20%; right: 20%; top: calc(-1 * clamp(14px, 2vw, 28px)); bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent); }
@@ -433,6 +437,7 @@ strong { color: #fff; font-weight: 600; }
 .draft-note strong { color: var(--yellow); font-weight: 600; }
 
 /* Prizes */
+.prizes + .why { margin-top: clamp(48px, 6vw, 72px); }
 .prizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 4vw, 48px); margin-top: clamp(32px, 5vw, 52px); align-items: end; }
 .prize { display: grid; justify-items: center; text-align: center; gap: 8px; }
 .prize__place { font: 600 0.8rem/1 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan); }
@@ -444,7 +449,10 @@ strong { color: #fff; font-weight: 600; }
 .judge { display: grid; gap: 4px; }
 .judge__avatar { width: 84px; height: 84px; border-radius: 50%; margin-bottom: 8px; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.15), transparent 60%), var(--grad); opacity: 0.55; }
 .judge__name { font: 600 1.05rem/1.2 var(--font-display); }
-.judge__role { color: var(--faint); font-size: 0.9em; }
+.judge__role { color: var(--cyan); font-size: 0.9em; }
+.judge__bio { color: var(--muted); font-size: 0.9em; margin-top: 4px; }
+.judge__avatar--initials { opacity: 1; display: grid; place-items: center; font: 700 1.5rem/1 var(--font-display); color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4); }
+.judges { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 
 /* ---------- FAQ accordion (native <details>) ---------- */
 .faq-group { margin-top: clamp(36px, 5vw, 56px); }
