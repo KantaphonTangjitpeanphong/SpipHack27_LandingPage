@@ -199,6 +199,13 @@ function initBanner() {
   $$("source[data-open-srcset]").forEach((s) => { s.srcset = s.dataset.openSrcset; });
 }
 
+/* ---------- Before / after the Pre-Hack opens: swap [data-phase] text ---------- */
+function initPhase() {
+  const open = KEY_DATES.find((d) => d.id === "open");
+  const isOpen = Boolean(open) && Date.now() >= new Date(open.at).getTime();
+  $$("[data-phase]").forEach((el) => { el.hidden = (el.dataset.phase === "after") !== isOpen; });
+}
+
 /* ---------- Footer year ---------- */
 function initYear() {
   $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
@@ -206,6 +213,7 @@ function initYear() {
 
 initLinks();
 initBanner();
+initPhase();
 initHeader();
 initCountdowns();
 initTimelines();
