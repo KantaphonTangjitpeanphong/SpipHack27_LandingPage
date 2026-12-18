@@ -965,3 +965,125 @@ html { overflow-x: clip; }
 /* Mobile menu: the header's blur makes it the menu's container, so let it fill the screen when open */
 .header-inner { height: var(--header-h); }
 @media (max-width: 959px) { .site-header.is-open { height: 100vh; height: 100dvh; } }
+
+/* =================================================================
+   MAIN POSTER in the Home hero (Kasira, 19 Dec: make the poster prominent)
+   ================================================================= */
+.poster {
+  margin: clamp(18px, 3vh, 30px) 0 0;
+  width: min(100%, 1120px);
+  position: relative;
+}
+.poster img { width: 100%; height: auto; border-radius: clamp(8px, 1.2vw, 16px); }
+.poster::before {
+  /* neon glow around the poster in the gradient colours */
+  content: ""; position: absolute; inset: -2px; border-radius: clamp(10px, 1.3vw, 18px); z-index: -1;
+  background: var(--grad);
+  filter: blur(18px); opacity: 0.75;
+}
+.poster::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 30px 80px -20px rgba(31, 11, 26, 0.9), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  border-radius: clamp(8px, 1.2vw, 16px);
+}
+.hero .scene { --horizon: 56%; }
+.hero__dates { margin-top: clamp(26px, 4vh, 40px); }
+
+/* =================================================================
+   TILE COUNTDOWN (kept from the old site, in the new palette)
+   Everything inside scales with the card's width (cqw).
+   ================================================================= */
+.cd { container-type: inline-size; max-width: 1100px; margin: 0 auto; text-align: center; font-family: var(--font-mono); }
+.cd-eyebrow { margin-bottom: 18px; }
+.cd-card {
+  position: relative;
+  padding: 3cqw 3.5cqw 2.5cqw;
+  border-radius: 2cqw;
+  background: linear-gradient(180deg, rgba(18, 6, 15, 0.92), rgba(31, 11, 26, 0.92));
+  box-shadow: 0 0 0 1px rgba(194, 71, 163, 0.35), 0 0 60px -10px rgba(234, 70, 85, 0.45), 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  text-align: left;
+}
+.cd-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px;
+  margin-bottom: 1.6cqw;
+  font-size: max(11px, 1.05cqw); letter-spacing: 0.06em; color: rgba(255, 255, 255, 0.6);
+}
+.cd-status { display: flex; align-items: center; gap: max(6px, 0.6cqw); color: var(--cyan); }
+.cd-dot { width: max(7px, 0.6cqw); height: max(7px, 0.6cqw); border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); animation: blink 2.4s ease-in-out infinite; }
+.cd-stage { position: relative; }
+.cd-grid { display: grid; grid-template-columns: repeat(var(--cd-cols, 19), minmax(0, 1fr)); gap: 0.55cqw; }
+.cd-cell { aspect-ratio: 1; border-radius: 0.3cqw; background: rgba(255, 255, 255, 0.06); opacity: 0.85; }
+.cd-cell.is-today { outline: 0.25cqw solid var(--cyan); box-shadow: 0 0 1.4cqw rgba(35, 255, 222, 0.7); opacity: 1; animation: pulse 2s ease-in-out infinite; }
+.cd-overlay {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 3cqw; padding-top: 1cqw; pointer-events: none;
+}
+.cd-title {
+  font: 800 7.2cqw/1 var(--font-display);
+  text-transform: uppercase; text-align: center; text-wrap: balance; letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 0.3cqw 2.4cqw rgba(11, 4, 9, 0.85), 0 0 3cqw rgba(250, 92, 21, 0.55);
+}
+.cd-clock { --cd-lbl: max(11px, 1cqw); --cd-raise: calc(-0.65 * var(--cd-lbl)); display: flex; justify-content: center; align-items: center; gap: 0.5cqw; }
+.cd-sign { margin-right: 1cqw; font-size: 4.6cqw; font-weight: 500; line-height: 1; color: var(--cyan); text-shadow: 0 0 1.4cqw rgba(35, 255, 222, 0.7); transform: translateY(calc(var(--cd-raise) + 0.08cqw)); }
+.cd-unit { text-align: center; }
+.cd-num { display: block; font-size: 7cqw; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 2cqw rgba(255, 248, 123, 0.55), 0 0.3cqw 1.6cqw rgba(11, 4, 9, 0.9); }
+.cd-lbl { display: block; font-size: var(--cd-lbl); line-height: 1.3; letter-spacing: 0.16em; text-transform: uppercase; color: var(--yellow); text-shadow: 0 1px 6px rgba(11, 4, 9, 1); }
+.cd-sep { font-size: 5.4cqw; line-height: 1; color: var(--g3); text-shadow: 0 0 1.4cqw var(--g3); transform: translateY(calc(var(--cd-raise) - 0.37cqw)); animation: blink 1s steps(1) var(--cd-blink-delay, 0s) infinite; }
+.cd-digit { position: relative; display: inline-block; vertical-align: top; clip-path: inset(0.14em 0 0.07em); }
+.cd-digit > span { display: block; }
+.cd-digit > .is-in { animation: cdDropIn 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.cd-digit > .is-out { position: absolute; inset: 0; animation: cdDropOut 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes cdDropIn { from { transform: translateY(-100%); } }
+@keyframes cdDropOut { to { transform: translateY(100%); } }
+.cd .countdown__label { margin-top: 18px; }
+.cd.is-done .cd-card { display: none; }
+@media (max-width: 767px) {
+  .cd-title { font-size: 9.5cqw; }
+  .cd-overlay { gap: 4cqw; }
+  .cd-card { padding: 4cqw; }
+}
+@media (prefers-reduced-motion: reduce) { .cd-digit > .is-in, .cd-digit > .is-out { animation: none !important; } }
+
+/* =================================================================
+   BANGKOK LANDMARKS (Kasira, 19 Dec: Bangkok feel, no palm trees)
+   Wat Arun's prangs on the left, a temple hall with a chedi on the right,
+   MahaNakhon and Baiyoke in the skyline, and the BTS Skytrain gliding past.
+   ================================================================= */
+.scene__lm {
+  position: absolute; bottom: calc(100% - var(--horizon) - 2px); width: auto;
+  filter: drop-shadow(0 0 5px rgba(35, 255, 222, 0.6)) drop-shadow(0 0 20px rgba(35, 255, 222, 0.25));
+}
+.scene__lm--l { left: -1%; height: clamp(150px, 25vw, 360px); }
+.scene__lm--r { right: -1%; height: clamp(90px, 14vw, 210px); }
+.bts-train { animation: bts-ride 26s linear infinite; }
+@keyframes bts-ride { from { transform: translateX(-220px); } to { transform: translateX(1460px); } }
+.footer-lm { position: absolute; bottom: -2px; width: auto; }
+.footer-lm--l { left: 1%; height: clamp(120px, 17vw, 240px); }
+.footer-lm--r { right: 1%; height: clamp(80px, 11vw, 160px); }
+@media (max-width: 700px) {
+  .scene__lm--r { display: none; }
+  .scene__lm--l { height: 150px; left: -18%; }
+  .hero .scene { --horizon: 40%; }
+}
+/* Home hero: the Bangkok skyline runs along the bottom, under the poster and buttons */
+.hero { padding-bottom: clamp(200px, 22vw, 330px); min-height: auto; }
+.hero .scene { --horizon: 88%; --sun: min(80vw, 760px); }
+.hero .scene__sky { background: radial-gradient(55% 40% at 50% 88%, rgba(250, 92, 21, 0.55), transparent 70%), linear-gradient(180deg, var(--bg1) 0%, #2b1f45 40%, #4a2457 62%, #8c2f6f 84%, var(--g3) 88%, var(--bg2) 88.1%, var(--bg2) 100%); }
+.hero .scene__city { height: clamp(110px, 16vw, 230px); }
+.hero .scene__lm--l { height: clamp(170px, 24vw, 340px); }
+.hero .scene__lm--r { height: clamp(100px, 13vw, 200px); }
+@media (max-width: 700px) {
+  .hero { padding-bottom: 190px; }
+  .hero .scene { --horizon: 90%; --sun: 90vw; }
+  .hero .scene__lm--l { height: 150px; }
+}
+/* keep the sun below the buttons so the text never sits on the bright sun */
+.hero { padding-bottom: clamp(280px, 30vw, 420px); }
+.hero .scene { --horizon: 90%; --sun: min(44vw, 440px); }
+.hero .scene__sky { background: radial-gradient(55% 40% at 50% 90%, rgba(250, 92, 21, 0.55), transparent 70%), linear-gradient(180deg, var(--bg1) 0%, #2b1f45 45%, #4a2457 66%, #8c2f6f 86%, var(--g3) 90%, var(--bg2) 90.1%, var(--bg2) 100%); }
+@media (max-width: 700px) {
+  .hero { padding-bottom: 290px; }
+  .hero .scene { --horizon: 91%; --sun: 70vw; }
+}
