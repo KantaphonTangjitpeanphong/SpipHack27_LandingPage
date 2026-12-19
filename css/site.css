@@ -1362,3 +1362,13 @@ html { overflow-x: clip; }
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 82%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 82%, transparent 100%);
 }
+/* Footer fade, whole footer: the sunset band is dimmed so the footer sits back behind the page */
+.footer-sky {
+  background:
+    radial-gradient(40% 90% at 50% 100%, rgba(255, 248, 123, 0.22), transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(194, 71, 163, 0.04) 20%, rgba(194, 71, 163, 0.16) 40%, rgba(234, 70, 85, 0.32) 62%, rgba(250, 92, 21, 0.42) 82%, rgba(250, 92, 21, 0.5) 100%);
+}
+.footer-sky::before { opacity: 0.45; }
+.footer-sky::after { opacity: 0.12; }
+.footer-body { background: linear-gradient(180deg, #12060f, #0e0510); }
+.footer-body .footer-grid, .footer-body .footer-bottom { opacity: 0.85; }
