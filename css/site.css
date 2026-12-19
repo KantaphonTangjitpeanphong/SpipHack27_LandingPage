@@ -1372,3 +1372,32 @@ html { overflow-x: clip; }
 .footer-sky::after { opacity: 0.12; }
 .footer-body { background: linear-gradient(180deg, #12060f, #0e0510); }
 .footer-body .footer-grid, .footer-body .footer-bottom { opacity: 0.85; }
+/* Status page: the neon grid fades into the footer instead of stopping at a hard line */
+.soon .scene {
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+}
+/* Status timeline: steps not reached yet get a solid node, so the connector never shows through it */
+.track__node { background: #1c1426; }
+@media (min-width: 760px) {
+  /* connector runs from the edge of one circle to the edge of the next */
+  .track__step:not(:last-child)::before { left: calc(50% + var(--node) / 2 + 4px); right: calc(-50% + 14px + 4px); }
+  .track__step.is-hero:not(:last-child)::before { left: calc(50% + 24px); }
+}
+@media (min-width: 760px) {
+  .track__step:has(+ .is-hero):not(:last-child)::before { right: calc(-50% + 20px + 10px); }
+  .track__step.is-hero:not(:last-child)::before { left: calc(50% + 20px + 10px); }
+}
+/* Status timeline line, style D (thick rail): a soft rounded track, cyan only between finished steps */
+.track { --rail: 6px; --rail-off: rgba(255, 255, 255, 0.4); }
+.track .track__step:not(:last-child)::before { background: var(--rail-off); box-shadow: none; border-radius: var(--rail); }
+.track .track__step.is-done:has(+ .is-done):not(:last-child)::before { background: var(--cyan); box-shadow: 0 0 12px rgba(35, 255, 222, 0.45); }
+@media (max-width: 759px) {
+  /* every node sits centred in the same 40px column, so the rail is one straight line */
+  .track__step, .track__step.is-hero { grid-template-columns: 40px 1fr; }
+  .track__node { justify-self: center; }
+  .track .track__step:not(:last-child)::before { left: calc(20px - var(--rail) / 2); width: var(--rail); top: calc(var(--node) + 6px); bottom: 6px; }
+}
+@media (min-width: 760px) {
+  .track .track__step:not(:last-child)::before { height: var(--rail); top: calc(20px - var(--rail) / 2); }
+}

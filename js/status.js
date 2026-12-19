@@ -36,7 +36,7 @@ const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbzJDckvgqGzzDgHU
       { title: "Submitted", state: "done" },
       paid
         ? { title: "Processing payment", state: "done" }
-        : { title: "Processing payment", state: "current", note: "We check payment slips every day. You'll get an email once it's confirmed." },
+        : { title: "Processing payment", state: "current", note: "We are processing your payment. You'll get an email once payment is confirmed." },
       paid
         ? { title: "Payment confirmed", state: "done", hero: true, note: "Your registration is complete. We've emailed you a confirmation." }
         : { title: "Paid", state: "upcoming" },
@@ -48,7 +48,7 @@ const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbzJDckvgqGzzDgHU
     ];
     if (data.selection === "selected") list.push({ title: "Selected", state: "done", note: "Congratulations! Your team is a finalist. Check your email for the next steps." });
     else if (data.selection === "not_selected") list.push({ title: "Not selected", state: "no", note: "Thank you for taking part in the Pre-Hack." });
-    else list.push({ title: "Selected / Not selected", state: "upcoming", note: "Announced 21 February 2027." });
+    else list.push({ title: "Results release", state: "upcoming", note: "Announced 21 February 2027." });
     return list;
   }
 

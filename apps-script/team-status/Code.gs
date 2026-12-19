@@ -325,8 +325,8 @@ function sendMail_(to, tpl, t) {
     .replace(/\{statusUrl\}/g, CONFIG.STATUS_URL)
     .replace(/\{instagram\}/g, esc_(CONFIG.INSTAGRAM));
   const C = THEME;
-  const codeBlock = tpl.bigCode
-    ? '<p style="margin:28px 0 4px;font:700 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:3px;color:' + C.muted + '">TEAM CODE · รหัสทีม</p>' +
+  const codeBlock = tpl.hideCode ? '<div style="height:12px"></div>' : tpl.bigCode
+    ? '<p style="margin:28px 0 4px;font:700 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:3px;color:' + C.muted + '">TEAM CODE' + (tpl.th ? ' · รหัสทีม' : '') + '</p>' +
       '<p style="margin:0 0 28px;font:700 56px/1.1 \'Courier New\',Courier,monospace;letter-spacing:10px;color:#ffffff">' + esc_(t.code) + '</p>'
     : '<p style="margin:20px 0 0"><span style="display:inline-block;padding:6px 14px;border:1px solid ' + C.line + ';border-radius:999px;font:700 14px/1.4 \'Courier New\',Courier,monospace;letter-spacing:3px;color:#ffffff">TEAM ' + esc_(t.code) + '</span></p>';
   const body = (s) => '<div style="font:16px/1.65 Arial,Helvetica,sans-serif;color:' + C.text + '">' +
@@ -339,11 +339,10 @@ function sendMail_(to, tpl, t) {
     '<img src="cid:spiplogo" width="220" alt="SPIP Hack 2027" style="display:block;width:220px;max-width:70%;height:auto;border:0">' +
     '<div style="height:4px;width:96px;margin:28px 0 24px;border-radius:2px;background:' + C.g3 + ';background-image:' + C.gradient + '"></div>' +
     '<h1 style="margin:0;font:700 32px/1.2 Arial,Helvetica,sans-serif;color:#ffffff">' + fill(tpl.title, true) + '</h1>' +
-    '<p style="margin:6px 0 0;font:400 18px/1.4 Arial,Helvetica,sans-serif;color:' + C.muted + '">' + fill(tpl.titleTh, true) + '</p>' +
+    (tpl.titleTh ? '<p style="margin:6px 0 0;font:400 18px/1.4 Arial,Helvetica,sans-serif;color:' + C.muted + '">' + fill(tpl.titleTh, true) + '</p>' : '') +
     codeBlock +
     body(tpl.en) +
-    '<div style="height:1px;margin:28px 0;background:' + C.line + '"></div>' +
-    body(tpl.th) +
+    (tpl.th ? '<div style="height:1px;margin:28px 0;background:' + C.line + '"></div>' + body(tpl.th) : '') +
     '<div style="height:1px;margin:32px 0 20px;background:' + C.line + '"></div>' +
     '<p style="margin:0;font:13px/1.6 Arial,Helvetica,sans-serif;color:' + C.muted + '">SPIP Hack 2027 · Satit Prasarnmit International Programme<br>' +
     '<a href="mailto:hackathon@spip.in.th" style="color:' + C.link + '">hackathon@spip.in.th</a> · Instagram ' + esc_(CONFIG.INSTAGRAM) + '</p>' +
@@ -372,8 +371,8 @@ function logoBlob_() {
 
 /* ▼▼▼ ★ EMAIL WORDING: EDIT HERE ▼▼▼
    {leader} team leader's name, {team} team name, {code} team code, {statusUrl} status page.
-   title / titleTh: the big heading. bigCode: true shows the team code in large type under the heading.
-   Each email has an English part (en) and a Thai part (th), sent together in one email. */
+   title / titleTh: the big heading. bigCode: true shows the team code in large type under the heading; hideCode: true shows no code there.
+   Each email has an English part (en) and a Thai part (th), sent together in one email. Leave th and titleTh empty ("") for English only. */
 const EMAILS = {
   code: {
     subject: "SPIP Hack 2027: your team code {code} | รหัสทีมของคุณ",
@@ -394,20 +393,17 @@ const EMAILS = {
       "<p>ทีมงานจะตรวจสอบสลิปการโอนเงิน และแจ้งให้ทราบทางอีเมลเมื่อยืนยันการชำระเงินแล้ว</p>",
   },
   paid: {
-    subject: "SPIP Hack 2027: payment confirmed for {team} | ยืนยันการชำระเงิน",
+    subject: "SPIP Hack 2027: payment confirmed for {team}",
     title: "Payment confirmed",
-    titleTh: "ยืนยันการชำระเงินแล้ว",
+    titleTh: "", // English only
     bigCode: false,
+    hideCode: true, // no team code pill under the heading
     en:
       "<p>Hi {leader},</p>" +
       "<p>We have received team <b>{team}</b>'s registration fee. Your Pre-Hack registration is now complete.</p>" +
       "<p>Pre-Hack ideas are judged from 15 to 21 February 2027, and the 15 finalist teams are announced on 21 February. " +
-      'You can check your status any time at <a href="{statusUrl}">{statusUrl}</a> with team code <b>{code}</b>.</p>',
-    th:
-      "<p>สวัสดี {leader}</p>" +
-      "<p>ทีมงานได้รับค่าสมัครของทีม <b>{team}</b> เรียบร้อยแล้ว การลงทะเบียนรอบ Pre-Hack ของทีมเสร็จสมบูรณ์</p>" +
-      "<p>การตัดสินรอบ Pre-Hack จะมีขึ้นระหว่างวันที่ 15 ถึง 21 กุมภาพันธ์ 2570 และจะประกาศ 15 ทีมที่ผ่านเข้ารอบสุดท้ายในวันที่ 21 กุมภาพันธ์ " +
-      'ตรวจสอบสถานะได้ตลอดเวลาที่ <a href="{statusUrl}">{statusUrl}</a> ด้วยรหัสทีม <b>{code}</b></p>',
+      'You can check your status any time at <a href="{statusUrl}">{statusUrl}</a>.</p>',
+    th: "", // English only
   },
   selected: {
     subject: "SPIP Hack 2027: {team} is a finalist! | ทีมของคุณผ่านเข้ารอบสุดท้าย",
