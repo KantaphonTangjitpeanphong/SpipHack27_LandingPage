@@ -1388,3 +1388,16 @@ html { overflow-x: clip; }
   .track__step:has(+ .is-hero):not(:last-child)::before { right: calc(-50% + 20px + 10px); }
   .track__step.is-hero:not(:last-child)::before { left: calc(50% + 20px + 10px); }
 }
+/* Status timeline line, style D (thick rail): a soft rounded track, cyan only between finished steps */
+.track { --rail: 6px; --rail-off: rgba(255, 255, 255, 0.4); }
+.track .track__step:not(:last-child)::before { background: var(--rail-off); box-shadow: none; border-radius: var(--rail); }
+.track .track__step.is-done:has(+ .is-done):not(:last-child)::before { background: var(--cyan); box-shadow: 0 0 12px rgba(35, 255, 222, 0.45); }
+@media (max-width: 759px) {
+  /* every node sits centred in the same 40px column, so the rail is one straight line */
+  .track__step, .track__step.is-hero { grid-template-columns: 40px 1fr; }
+  .track__node { justify-self: center; }
+  .track .track__step:not(:last-child)::before { left: calc(20px - var(--rail) / 2); width: var(--rail); top: calc(var(--node) + 6px); bottom: 6px; }
+}
+@media (min-width: 760px) {
+  .track .track__step:not(:last-child)::before { height: var(--rail); top: calc(20px - var(--rail) / 2); }
+}
