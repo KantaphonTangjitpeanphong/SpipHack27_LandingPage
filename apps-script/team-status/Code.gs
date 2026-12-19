@@ -402,7 +402,7 @@ const EMAILS = {
       "<p>Hi {leader},</p>" +
       "<p>We have received team <b>{team}</b>'s registration fee. Your Pre-Hack registration is now complete.</p>" +
       "<p>Pre-Hack ideas are judged from 15 to 21 February 2027, and the 15 finalist teams are announced on 21 February. " +
-      'You can check your status any time at <a href="{statusUrl}">{statusUrl}</a> with team code <b>{code}</b>.</p>',
+      'You can check your status any time at <a href="{statusUrl}">{statusUrl}</a>.</p>',
     th: "", // English only
   },
   selected: {
