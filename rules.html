@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rules and Judging · SPIP Hack 2027</title>
-  <meta name="description" content="Key rules, judging rubric and prizes for SPIP Hack 2027. Download the full rulebook.">
+  <meta name="description" content="Key rules, judging criteria, judges and prizes for SPIP Hack 2027. Download the full rulebook.">
   <link rel="canonical" href="https://hackathon.spip.in.th/rules.html">
   <meta name="theme-color" content="#1e1e2f">
   <meta name="color-scheme" content="dark">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SPIP Hack 2027">
   <meta property="og:title" content="Rules and Judging · SPIP Hack 2027">
-  <meta property="og:description" content="Key rules, judging rubric and prizes for SPIP Hack 2027. Download the full rulebook.">
+  <meta property="og:description" content="Key rules, judging criteria, judges and prizes for SPIP Hack 2027. Download the full rulebook.">
   <meta property="og:image" content="https://hackathon.spip.in.th/assets/banners/og-reimagine.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&family=Yellowtail&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=3">
+  <link rel="stylesheet" href="css/site.css?v=6">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,42 +100,26 @@
 
     <hr class="rule">
 
-    <!-- ===================== KEY RULES ===================== -->
-    <section class="section" aria-labelledby="key-title">
-      <div class="wrap">
-        <div class="section__head" data-reveal>
-          <p class="eyebrow">At a glance</p>
-          <h2 class="h-section" id="key-title">Six rules <span class="grad-text">to know</span></h2>
-        </div>
-        <ol class="rules" data-reveal>
-          <li><span class="rules__n">01</span><h3>Teams of 2&ndash;4</h3><p>Every team needs 2 to 4 students. Teammates can come from different schools and year groups.</p></li>
-          <li><span class="rules__n">02</span><h3>Who can enter</h3><p>Students in Year 9 / Grade 8 / M.2 or above at an international, bilingual, English-program or Thai secondary school.</p></li>
-          <li><span class="rules__n">03</span><h3>Your own work</h3><p>No plagiarism or made-up data. You can use public research and tools, as long as you credit them.</p></li>
-          <li><span class="rules__n">04</span><h3>Use AI, and say how</h3><p>AI tools are allowed for learning, research and polish. Disclose which tools you used and for what. Never use AI to invent data, sources or results.</p></li>
-          <li><span class="rules__n">05</span><h3>English only</h3><p>Both the Pre-Hack proposal and the final presentation are in English.</p></li>
-          <li><span class="rules__n">06</span><h3>฿300 per team</h3><p>Registration costs ฿300 per team. Register and pay before you submit; payment steps come through the registration form.</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <hr class="rule">
-
     <!-- ===================== RUBRIC ===================== -->
     <!-- ★ Weights from Participant Rulebook v0.5x (sections 7 and 9). If they change, edit the
          numbers in PRE / FIN together. -->
     <section class="section" id="rubric" aria-labelledby="rubric-title">
       <div class="wrap">
         <div class="section__head" data-reveal>
-          <p class="eyebrow">Judging</p>
+          <p class="eyebrow">Judging criteria</p>
           <h2 class="h-section" id="rubric-title">How you'll be <span class="script">judged</span></h2>
-          <p class="lede">Each round is scored out of 100. In the Pre-Hack, judges score your initial idea: a finished prototype isn't expected.</p>
+          <p class="lede">There are two rounds, each judged on its own criteria and scored out of 100. Pick a round to see its criteria.</p>
         </div>
         <div data-tabs data-reveal>
-          <div class="tabs" role="tablist" aria-label="Round">
-            <button role="tab" id="tab-pre" aria-controls="panel-pre" aria-selected="true">Pre-Hack proposal</button>
-            <button role="tab" id="tab-fin" aria-controls="panel-fin" aria-selected="false" tabindex="-1">Final presentation</button>
+          <div class="round-switch" role="tablist" aria-label="Choose a round">
+            <button role="tab" id="tab-pre" aria-controls="panel-pre" aria-selected="true" data-hash="prehack"><span class="round-switch__k">Round 1<span class="round-switch__where"> &middot; Online</span></span><span class="round-switch__t">Pre-Hack judging</span></button>
+            <button role="tab" id="tab-fin" aria-controls="panel-fin" aria-selected="false" tabindex="-1" data-hash="final"><span class="round-switch__k">Round 2<span class="round-switch__where"> &middot; On-site</span></span><span class="round-switch__t">Final judging</span></button>
           </div>
           <div role="tabpanel" id="panel-pre" aria-labelledby="tab-pre">
+            <div class="round-intro">
+              <h3>Pre-Hack judging criteria</h3>
+              <p>Judges score your written proposal, due <strong>14 Feb 2027, 23:59</strong>. They're looking at your initial idea: a finished prototype isn't expected. 15 teams are picked for the Final.</p>
+            </div>
             <ul class="bars">
             <li>
               <div class="bar__top"><span class="bar__name">Problem Understanding &amp; Significance</span><span class="bar__pts">30<small> pts</small></span></div>
@@ -163,8 +147,17 @@
               <p class="bar__desc">How clearly the proposal is organised, and the information that supports it.</p>
             </li>
             </ul>
+            <div class="panel-who">
+              <p class="eyebrow">Who judges</p>
+              <h4>An internal panel</h4>
+              <p>Pre-Hack proposals are scored by an internal judging panel, using the criteria above.</p>
+            </div>
           </div>
           <div role="tabpanel" id="panel-fin" aria-labelledby="tab-fin" hidden>
+            <div class="round-intro">
+              <h3>Final judging criteria</h3>
+              <p>On Day 2 of the Final at SPIP (<strong>13&ndash;14 March 2027</strong>), the 15 finalist teams present their projects and answer the judges' questions. Teams can use slides, prototypes, models, demos or videos.</p>
+            </div>
             <ul class="bars">
             <li>
               <div class="bar__top"><span class="bar__name">Problem Understanding</span><span class="bar__pts">15<small> pts</small></span></div>
@@ -203,9 +196,40 @@
             </li>
             </ul>
             <p class="draft-note">Proposed format: a 5-minute presentation and 5 minutes of Q&amp;A, confirmed at the finalist briefing. If teams tie: Innovation, then Feasibility, then Impact, then Problem Understanding.</p>
+            <div class="panel-who">
+              <p class="eyebrow">The panel</p>
+              <h4>Final judges</h4>
+              <p>More judges will be announced before the Final.</p>
+              <!-- ★ JUDGES: one <li class="judge"> per judge. For a photo, replace the initials circle with
+                   <img class="judge__avatar" src="assets/judges/NAME.webp" width="168" height="168" alt=""> -->
+              <ul class="judges">
+                <li class="judge"><span class="judge__avatar judge__avatar--initials" aria-hidden="true">PC</span><span class="judge__name">Parin Chaivisuthangkura</span><span class="judge__role">Srinakharinwirot University</span><span class="judge__bio">Teaches and researches tools for detecting viral and bacterial diseases in shrimp. Ph.D. in Cell and Molecular Biology, University of Connecticut.</span></li>
+              </ul>
+            </div>
           </div>
         </div>
         <p class="draft-note">Weights from the Participant Rulebook. Judges' decisions on scores, rankings and awards are final.</p>
+        <p class="draft-note">Questions about judging? See the <a href="timeline.html#faq">FAQ</a>, message <a href="https://instagram.com/spip.hack" target="_blank" rel="noopener noreferrer">@spip.hack</a> or email <a href="mailto:hackathon@spip.in.th">hackathon@spip.in.th</a>.</p>
+      </div>
+    </section>
+
+    <hr class="rule">
+
+    <!-- ===================== KEY RULES ===================== -->
+    <section class="section" aria-labelledby="key-title">
+      <div class="wrap">
+        <div class="section__head" data-reveal>
+          <p class="eyebrow">At a glance</p>
+          <h2 class="h-section" id="key-title">Six rules <span class="grad-text">to know</span></h2>
+        </div>
+        <ol class="rules" data-reveal>
+          <li><span class="rules__n">01</span><h3>Teams of 2&ndash;4</h3><p>Every team needs 2 to 4 students. Teammates can come from different schools and year groups.</p></li>
+          <li><span class="rules__n">02</span><h3>Who can enter</h3><p>Students in Year 9 / Grade 8 / M.2 or above at an international, bilingual, English-program or Thai secondary school.</p></li>
+          <li><span class="rules__n">03</span><h3>Your own work</h3><p>No plagiarism or made-up data. You can use public research and tools, as long as you credit them.</p></li>
+          <li><span class="rules__n">04</span><h3>Use AI, and say how</h3><p>AI tools are allowed for learning, research and polish. Disclose which tools you used and for what. Never use AI to invent data, sources or results.</p></li>
+          <li><span class="rules__n">05</span><h3>English only</h3><p>Both the Pre-Hack proposal and the final presentation are in English.</p></li>
+          <li><span class="rules__n">06</span><h3>฿300 per team</h3><p>Registration costs ฿300 per team. Register and pay before you submit; payment steps come through the registration form.</p></li>
+        </ol>
       </div>
     </section>
 
@@ -228,25 +252,6 @@
           <li><span class="why__n" aria-hidden="true">★</span><h3>Most Innovative Award</h3><p>For exceptional creativity, originality and a distinctive approach to a real-world problem. Certificate of recognition.</p></li>
           <li><span class="why__n" aria-hidden="true">★</span><h3>Best Community Impact Award</h3><p>For the strongest potential to create meaningful, practical change for a community. Certificate of recognition.</p></li>
         </ul>
-      </div>
-    </section>
-
-    <hr class="rule">
-
-    <!-- ===================== JUDGES ===================== -->
-    <!-- ★ JUDGES: one <li class="judge"> per judge. For a photo, replace the initials circle with
-         <img class="judge__avatar" src="assets/judges/NAME.webp" width="168" height="168" alt=""> -->
-    <section class="section" id="judges" aria-labelledby="judges-title">
-      <div class="wrap">
-        <div class="section__head" data-reveal>
-          <p class="eyebrow">The panel</p>
-          <h2 class="h-section" id="judges-title">Judges</h2>
-          <p class="lede">More judges will be announced before the Final.</p>
-        </div>
-        <ul class="judges" data-reveal>
-          <li class="judge"><span class="judge__avatar judge__avatar--initials" aria-hidden="true">PC</span><span class="judge__name">Parin Chaivisuthangkura</span><span class="judge__role">Srinakharinwirot University</span><span class="judge__bio">Teaches and researches tools for detecting viral and bacterial diseases in shrimp. Ph.D. in Cell and Molecular Biology, University of Connecticut.</span></li>
-        </ul>
-        <p style="margin-top:40px">Questions about judging? See the <a href="timeline.html#faq">FAQ</a>, message <a href="https://instagram.com/spip.hack" target="_blank" rel="noopener noreferrer">@spip.hack</a> or email <a href="mailto:hackathon@spip.in.th">hackathon@spip.in.th</a>.</p>
       </div>
     </section>
 
@@ -307,6 +312,6 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=3"></script>
+  <script src="js/site.js?v=6"></script>
 </body>
 </html>

@@ -1208,3 +1208,41 @@ html { overflow-x: clip; }
 #team .member--lead { width: 160px; }
 #team .member--lead .member__photo { width: 120px; height: 120px; }
 #team .members--leads { gap: 24px clamp(20px, 4vw, 48px); }
+
+/* ---------- Round switch: Pre-Hack vs Final judging criteria ---------- */
+.round-switch { position: relative; isolation: isolate; display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin-bottom: 36px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16); max-width: 760px; }
+.round-switch [role="tab"] { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px 22px; border: 0; border-radius: 16px; cursor: pointer; background: transparent; color: var(--muted); text-align: left; transition: background 0.25s, color 0.25s, box-shadow 0.25s; }
+.round-switch [role="tab"]:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+.round-switch [role="tab"][aria-selected="true"] { background: var(--grad); color: #fff; box-shadow: 0 10px 28px -10px rgba(234, 70, 85, 0.9); text-shadow: 0 1px 2px rgba(31, 11, 26, 0.45); }
+.round-switch [role="tab"]:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.round-switch__k { font: 600 0.72rem/1 var(--font-mono); letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.85; }
+.round-switch__t { font: 700 clamp(1.1rem, 2.4vw, 1.6rem)/1.1 var(--font-display); }
+.round-intro { margin-bottom: 34px; max-width: 760px; }
+.round-intro h3 { font: 700 clamp(1.3rem, 2.4vw, 1.7rem)/1.2 var(--font-display); color: var(--cyan); text-shadow: 0 0 16px rgba(35, 255, 222, 0.35); margin-bottom: 10px; }
+.round-intro p { color: var(--muted); }
+.round-intro strong { color: var(--yellow); font-weight: 600; }
+#rubric [role="tabpanel"]:not([hidden]) { animation: round-in 0.35s ease-out; }
+@keyframes round-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .round-switch [role="tab"] { padding: 12px 14px; } .round-switch__where { display: none; } }
+@media (prefers-reduced-motion: reduce) { #rubric [role="tabpanel"] { animation: none !important; } .round-switch [role="tab"] { transition: none; } }
+
+/* Morphing pill: the leading edge moves first and the trailing edge catches up, so the
+   highlight stretches across, then settles on the chosen round. */
+.round-switch::before {
+  content: ""; position: absolute; z-index: -1; top: 6px; bottom: 6px; left: 6px; right: calc(50% + 0px);
+  border-radius: 16px; background: var(--grad); box-shadow: 0 10px 28px -10px rgba(234, 70, 85, 0.9);
+  transition: left 0.42s cubic-bezier(0.65, 0, 0.35, 1), right 0.42s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.round-switch.is-fin::before { left: 50%; right: 6px; }
+.round-switch.to-right::before { transition-delay: 0.12s, 0s; }
+.round-switch.to-left::before { transition-delay: 0s, 0.12s; }
+.round-switch.is-js [role="tab"][aria-selected="true"] { background: transparent; box-shadow: none; }
+.round-switch:not(.is-js)::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .round-switch::before { transition: none; } }
+
+/* ---------- Who judges each round (inside the round panels) ---------- */
+.panel-who { margin-top: 48px; padding-top: 32px; position: relative; }
+.panel-who::before { content: ""; position: absolute; top: 0; left: 0; width: min(420px, 60%); height: 1px; background: linear-gradient(90deg, rgba(35, 255, 222, 0.6), transparent); }
+.panel-who h4 { font: 700 clamp(1.3rem, 2.4vw, 1.7rem)/1.2 var(--font-display); margin: 6px 0 8px; }
+.panel-who > p:not(.eyebrow) { color: var(--muted); max-width: 640px; }
+.panel-who .judges { margin-top: 28px; }
