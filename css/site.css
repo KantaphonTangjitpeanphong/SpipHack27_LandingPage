@@ -1239,3 +1239,10 @@ html { overflow-x: clip; }
 .round-switch.is-js [role="tab"][aria-selected="true"] { background: transparent; box-shadow: none; }
 .round-switch:not(.is-js)::before { display: none; }
 @media (prefers-reduced-motion: reduce) { .round-switch::before { transition: none; } }
+
+/* ---------- Who judges each round (inside the round panels) ---------- */
+.panel-who { margin-top: 48px; padding-top: 32px; position: relative; }
+.panel-who::before { content: ""; position: absolute; top: 0; left: 0; width: min(420px, 60%); height: 1px; background: linear-gradient(90deg, rgba(35, 255, 222, 0.6), transparent); }
+.panel-who h4 { font: 700 clamp(1.3rem, 2.4vw, 1.7rem)/1.2 var(--font-display); margin: 6px 0 8px; }
+.panel-who > p:not(.eyebrow) { color: var(--muted); max-width: 640px; }
+.panel-who .judges { margin-top: 28px; }
