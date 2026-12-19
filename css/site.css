@@ -1372,3 +1372,19 @@ html { overflow-x: clip; }
 .footer-sky::after { opacity: 0.12; }
 .footer-body { background: linear-gradient(180deg, #12060f, #0e0510); }
 .footer-body .footer-grid, .footer-body .footer-bottom { opacity: 0.85; }
+/* Status page: the neon grid fades into the footer instead of stopping at a hard line */
+.soon .scene {
+  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+}
+/* Status timeline: steps not reached yet get a solid node, so the connector never shows through it */
+.track__node { background: #1c1426; }
+@media (min-width: 760px) {
+  /* connector runs from the edge of one circle to the edge of the next */
+  .track__step:not(:last-child)::before { left: calc(50% + var(--node) / 2 + 4px); right: calc(-50% + 14px + 4px); }
+  .track__step.is-hero:not(:last-child)::before { left: calc(50% + 24px); }
+}
+@media (min-width: 760px) {
+  .track__step:has(+ .is-hero):not(:last-child)::before { right: calc(-50% + 20px + 10px); }
+  .track__step.is-hero:not(:last-child)::before { left: calc(50% + 20px + 10px); }
+}
