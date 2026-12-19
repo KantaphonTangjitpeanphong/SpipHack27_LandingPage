@@ -325,7 +325,7 @@ function sendMail_(to, tpl, t) {
     .replace(/\{statusUrl\}/g, CONFIG.STATUS_URL)
     .replace(/\{instagram\}/g, esc_(CONFIG.INSTAGRAM));
   const C = THEME;
-  const codeBlock = tpl.bigCode
+  const codeBlock = tpl.hideCode ? '<div style="height:12px"></div>' : tpl.bigCode
     ? '<p style="margin:28px 0 4px;font:700 12px/1.4 Arial,Helvetica,sans-serif;letter-spacing:3px;color:' + C.muted + '">TEAM CODE' + (tpl.th ? ' · รหัสทีม' : '') + '</p>' +
       '<p style="margin:0 0 28px;font:700 56px/1.1 \'Courier New\',Courier,monospace;letter-spacing:10px;color:#ffffff">' + esc_(t.code) + '</p>'
     : '<p style="margin:20px 0 0"><span style="display:inline-block;padding:6px 14px;border:1px solid ' + C.line + ';border-radius:999px;font:700 14px/1.4 \'Courier New\',Courier,monospace;letter-spacing:3px;color:#ffffff">TEAM ' + esc_(t.code) + '</span></p>';
@@ -371,7 +371,7 @@ function logoBlob_() {
 
 /* ▼▼▼ ★ EMAIL WORDING: EDIT HERE ▼▼▼
    {leader} team leader's name, {team} team name, {code} team code, {statusUrl} status page.
-   title / titleTh: the big heading. bigCode: true shows the team code in large type under the heading.
+   title / titleTh: the big heading. bigCode: true shows the team code in large type under the heading; hideCode: true shows no code there.
    Each email has an English part (en) and a Thai part (th), sent together in one email. Leave th and titleTh empty ("") for English only. */
 const EMAILS = {
   code: {
@@ -397,6 +397,7 @@ const EMAILS = {
     title: "Payment confirmed",
     titleTh: "", // English only
     bigCode: false,
+    hideCode: true, // no team code pill under the heading
     en:
       "<p>Hi {leader},</p>" +
       "<p>We have received team <b>{team}</b>'s registration fee. Your Pre-Hack registration is now complete.</p>" +
