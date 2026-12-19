@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Check your team status · SPIP Hack 2027</title>
-  <meta name="description" content="Check your SPIP Hack 2027 team status. Coming soon.">
+  <meta name="description" content="Check your SPIP Hack 2027 team's payment and selection status with your team code.">
   <link rel="canonical" href="https://hackathon.spip.in.th/status.html">
   <meta name="theme-color" content="#1e1e2f">
   <meta name="color-scheme" content="dark">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="SPIP Hack 2027">
   <meta property="og:title" content="Check your team status · SPIP Hack 2027">
-  <meta property="og:description" content="Check your SPIP Hack 2027 team status. Coming soon.">
+  <meta property="og:description" content="Check your SPIP Hack 2027 team's payment and selection status with your team code.">
   <meta property="og:image" content="https://hackathon.spip.in.th/assets/banners/og-reimagine.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -52,8 +52,7 @@
 
   <main id="main" tabindex="-1">
 
-    <!-- ★ Check status: coming soon at launch. The team status portal (team code + team lead's
-         last name, showing payment and selection status) will replace this section. -->
+    <!-- ★ Check status: team code + team leader's last name -> payment and selection status. -->
     <section class="soon" aria-labelledby="page-title">
       <div class="scene" aria-hidden="true">
         <div class="scene__sky"></div>
@@ -80,12 +79,38 @@
       </div>
       <div class="wrap">
         <p class="eyebrow eyebrow--c">Check status</p>
-        <h1 id="page-title">Coming<br><span class="script">soon</span></h1>
-        <p class="lede">Soon you'll be able to check your team's registration and selection status here. Until then, follow <a href="https://instagram.com/spip.hack" target="_blank" rel="noopener noreferrer">@spip.hack</a> for updates.</p>
-        <div class="btn-row">
-          <a class="btn btn--primary btn--lg" href="timeline.html#faq-register" data-register>Register your team <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
-          <a class="btn btn--ghost btn--lg" href="timeline.html">See the timeline</a>
-        </div>
+        <h1 id="page-title">Team<br><span class="script">status</span></h1>
+        <p class="lede">Enter the team code from your confirmation email and the team leader's last name (in English) to see your payment and selection status.</p>
+
+        <!-- Answers come from the SPIP Hack Apps Script web app (STATUS_API_URL in js/status.js).
+             Only payment and selection status are shown: no names or contact details. -->
+        <form class="status-form" id="status-form" novalidate>
+          <div class="status-form__row">
+            <label class="status-field">
+              <span>Team code</span>
+              <input id="st-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="e.g. 3FA9C1" required>
+            </label>
+            <label class="status-field">
+              <span>Team leader's last name</span>
+              <input id="st-last" name="last" type="text" autocomplete="family-name" spellcheck="false" maxlength="60" placeholder="e.g. Smith" required>
+            </label>
+          </div>
+          <button class="btn btn--primary btn--lg" type="submit">Check status <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+          <p class="status-msg" id="status-msg" role="status" aria-live="polite"></p>
+        </form>
+
+        <dl class="status-result" id="status-result" hidden>
+          <div class="status-item">
+            <dt>Payment</dt>
+            <dd id="st-paid"></dd>
+          </div>
+          <div class="status-item">
+            <dt>Selection</dt>
+            <dd id="st-sel"></dd>
+          </div>
+        </dl>
+
+        <p class="status-help">Lost your code? Email <a href="mailto:hackathon@spip.in.th">hackathon@spip.in.th</a> from the team leader's email address.</p>
       </div>
     </section>
 
@@ -147,5 +172,6 @@
   </footer>
 
   <script src="js/site.js?v=7"></script>
+  <script src="js/status.js?v=3"></script>
 </body>
 </html>
