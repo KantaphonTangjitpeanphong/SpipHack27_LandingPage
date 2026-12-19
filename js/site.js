@@ -321,6 +321,21 @@ function initPhase() {
 }
 
 /* ---------- Footer year ---------- */
+/* ---------- Team photos: shimmering skeleton until each photo has loaded ---------- */
+// CSS (.is-skel) paints a shimmer behind every team photo. Once a photo has loaded it gets
+// .is-loaded, which stops the shimmer; a photo that fails keeps a plain dark circle.
+function initSkeletons() {
+  $$(".member__photo, .branch__lead img, .mini img, .team-sec__p img").forEach((img) => {
+    const done = () => img.classList.add("is-loaded");
+    img.classList.add("is-skel");
+    if (img.complete && img.naturalWidth) done();
+    else {
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", () => img.classList.add("is-broken"), { once: true });
+    }
+  });
+}
+
 function initYear() {
   $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
 }
@@ -334,4 +349,5 @@ initTimelines();
 initAccordion();
 initTabs();
 initReveal();
+initSkeletons();
 initYear();
