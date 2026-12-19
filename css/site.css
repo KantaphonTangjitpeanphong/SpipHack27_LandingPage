@@ -1259,3 +1259,16 @@ html { overflow-x: clip; }
 .is-skel.is-loaded, .is-skel.is-broken { animation: none; background-image: none; }
 @keyframes skel { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) { .is-skel { animation: none; } }
+
+/* ---------- Team page, wide screens: one row per lead (Kasira, 19 Dec: stretch sideways) ----------
+   Each lead sits on the left with their whole group in a single row beside them,
+   so the section is three short rows instead of three tall columns. */
+@media (min-width: 1000px) {
+  .wrap:has(> .team) { --wrap: 1440px; }
+  .branches { grid-template-columns: 1fr; gap: 0; }
+  .branch { display: grid; grid-template-columns: minmax(250px, 300px) 1fr; align-items: center; gap: clamp(24px, 3vw, 48px); padding: 22px 0; }
+  .branch + .branch::before { left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 1px; background: linear-gradient(90deg, rgba(194, 71, 163, 0.6), rgba(250, 92, 21, 0.4) 60%, transparent); }
+  .branch__lead { margin-bottom: 0; }
+  .minis { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 10px; }
+  .team-sec { margin-top: 8px; }
+}
