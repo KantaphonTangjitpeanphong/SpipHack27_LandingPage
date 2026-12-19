@@ -271,7 +271,18 @@ function initTabs() {
         t.tabIndex = on ? 0 : -1;
         document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
       });
+      // Morphing pill (rules page round switch): slide toward the chosen tab.
+      const sw = tab.closest(".round-switch");
+      if (sw) {
+        const fin = tabs.indexOf(tab) === 1;
+        if (fin !== sw.classList.contains("is-fin")) {
+          sw.classList.toggle("to-right", fin);
+          sw.classList.toggle("to-left", !fin);
+        }
+        sw.classList.toggle("is-fin", fin);
+      }
     };
+    root.querySelector(".round-switch")?.classList.add("is-js");
     // Deep links: rules.html#prehack or rules.html#final opens that round.
     const fromHash = () => {
       const h = location.hash.slice(1);
