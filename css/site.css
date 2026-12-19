@@ -1252,10 +1252,10 @@ html { overflow-x: clip; }
    CHECK STATUS: team code + last name form and the result
    (open layout: inputs are the only shapes, results are glowing text)
    ================================================================= */
-.status-form { margin: 34px auto 0; max-width: 640px; display: grid; gap: 18px; justify-items: center; }
-.status-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+.status-form { margin: 34px auto 0; max-width: 760px; display: grid; gap: 14px; }
+.status-form__row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; width: 100%; }
 .status-field { display: grid; gap: 8px; text-align: left; }
-.status-field span { font: 600 0.72rem/1.2 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 0 10px rgba(35, 255, 222, 0.45); }
+.status-field span { padding-left: 23px; font: 600 0.72rem/1.2 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan); text-shadow: 0 0 10px rgba(35, 255, 222, 0.45); }
 .status-field input {
   height: 54px; padding: 0 22px; border-radius: 999px; border: 0; width: 100%;
   background: rgba(30, 30, 47, 0.6); color: #fff; font: inherit; font-size: 1.05rem;
@@ -1264,8 +1264,10 @@ html { overflow-x: clip; }
 #st-code { font-family: var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; }
 .status-field input::placeholder { color: var(--faint); letter-spacing: normal; text-transform: none; }
 .status-field input:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--cyan), 0 0 18px -4px rgba(35, 255, 222, 0.6); }
+.status-form__go { --h: 54px; height: 54px; padding: 0 28px; }
 .status-form .btn[disabled] { opacity: 0.6; cursor: progress; }
-.status-msg { min-height: 1.4em; color: var(--yellow); text-shadow: 0 2px 10px rgba(31, 11, 26, 0.9); }
+.status-msg { text-align: center; min-height: 1.4em; color: var(--yellow); text-shadow: 0 2px 10px rgba(31, 11, 26, 0.9); }
+.status-result[hidden] { display: none; }
 .status-result { margin: 18px auto 0; display: flex; justify-content: center; gap: clamp(30px, 8vw, 90px); flex-wrap: wrap; }
 .status-item dt { font: 600 0.75rem/1.2 var(--font-mono); letter-spacing: 0.28em; text-transform: uppercase; color: var(--faint); }
 .status-item dd { margin: 8px 0 0; font: 700 clamp(1.5rem, 4vw, 2.2rem)/1.1 var(--font-display); text-transform: uppercase; }
@@ -1275,7 +1277,7 @@ html { overflow-x: clip; }
 .status-item .is-no { color: #fff; text-shadow: 0 0 22px rgba(234, 70, 85, 0.7); }
 .status-help { margin-top: 26px; font-size: 0.9em; color: var(--muted); text-shadow: 0 2px 10px rgba(31, 11, 26, 0.9); }
 .status-help a { color: var(--cyan); }
-@media (max-width: 600px) { .status-form__row { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .status-form__row { grid-template-columns: 1fr; } .status-form__go { width: 100%; justify-content: center; margin-top: 4px; } }
 
 /* ---------- Team photo skeletons (js/site.js, initSkeletons) ---------- */
 .is-skel {
