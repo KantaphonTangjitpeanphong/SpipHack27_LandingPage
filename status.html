@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&family=Yellowtail&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=9">
+  <link rel="stylesheet" href="css/site.css?v=10">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -99,16 +99,8 @@
           <p class="status-msg" id="status-msg" role="status" aria-live="polite"></p>
         </form>
 
-        <dl class="status-result" id="status-result" hidden>
-          <div class="status-item">
-            <dt>Payment</dt>
-            <dd id="st-paid"></dd>
-          </div>
-          <div class="status-item">
-            <dt>Selection</dt>
-            <dd id="st-sel"></dd>
-          </div>
-        </dl>
+        <!-- Progress timeline, filled in by js/status.js: vertical on phones, horizontal on wider screens. -->
+        <ol class="track" id="status-result" aria-label="Your team's progress" hidden></ol>
 
         <p class="status-help">Lost your code? Email <a href="mailto:hackathon@spip.in.th">hackathon@spip.in.th</a> from the team leader's email address.</p>
       </div>
@@ -172,6 +164,6 @@
   </footer>
 
   <script src="js/site.js?v=7"></script>
-  <script src="js/status.js?v=4"></script>
+  <script src="js/status.js?v=5"></script>
 </body>
 </html>
