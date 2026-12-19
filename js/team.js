@@ -95,7 +95,7 @@
   }
   function photoHTML(person, cls) {
     if (person.photo) {
-      return `<img class="avatar ${cls}" src="${escapeHTML(person.photo)}" alt="" width="600" height="600" loading="lazy" decoding="async" data-fallback="${escapeHTML(person.name)}">`;
+      return `<img class="avatar ${cls}" src="${escapeHTML(person.photo)}" alt="" width="400" height="400" loading="lazy" decoding="async" data-fallback="${escapeHTML(person.name)}">`;
     }
     return `<div class="${cls}">${avatarSVG(person.name)}</div>`;
   }
