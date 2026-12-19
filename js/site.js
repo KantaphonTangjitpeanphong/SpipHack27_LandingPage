@@ -272,8 +272,19 @@ function initTabs() {
         document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
       });
     };
+    // Deep links: rules.html#prehack or rules.html#final opens that round.
+    const fromHash = () => {
+      const h = location.hash.slice(1);
+      const t = tabs.find((x) => x.dataset.hash === h);
+      if (t) { select(t); root.closest("section")?.scrollIntoView({ block: "start" }); }
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
     tabs.forEach((t, i) => {
-      t.addEventListener("click", () => select(t));
+      t.addEventListener("click", () => {
+        select(t);
+        if (t.dataset.hash) history.replaceState(null, "", "#" + t.dataset.hash);
+      });
       t.addEventListener("keydown", (e) => {
         const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!dir) return;
