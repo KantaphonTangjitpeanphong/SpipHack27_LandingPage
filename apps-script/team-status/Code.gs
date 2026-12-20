@@ -307,7 +307,8 @@ function readRegRow_(sheet, row) {
   return {
     code: String(vals[0]).trim(),
     team: pick("teamname"),
-    leader: pick("teamleaderfullname"),
+    // The real form has First Name and Last Name columns (the test form had one Full Name column).
+    leader: pick("teamleaderfullname") || (pick("teamleaderfirstname") + " " + pick("teamleaderlastname")).trim(),
     email: pick("teamleadersemailaddress", "emailaddress"),
   };
 }

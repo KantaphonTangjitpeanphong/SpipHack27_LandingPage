@@ -226,6 +226,7 @@ main { display: block; position: relative; }
 .site-header.is-scrolled::after { opacity: 0.8; }
 .header-inner { height: 100%; display: flex; align-items: center; gap: 24px; }
 .brand { flex: none; }
+.brand { display: flex; align-items: center; gap: 14px; }
 .brand img { height: 38px; width: auto; filter: drop-shadow(0 0 10px rgba(234, 70, 85, 0.35)); }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 30px; }
 .nav-links { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; }
@@ -1401,3 +1402,35 @@ html { overflow-x: clip; }
 @media (min-width: 760px) {
   .track .track__step:not(:last-child)::before { height: var(--rail); top: calc(20px - var(--rail) / 2); }
 }
+
+/* Partner logo (Satit Prasarnmit) next to the SPIP Hack logo */
+.brand-sep { width: 1px; align-self: stretch; margin: 6px 0; background: rgba(255, 255, 255, 0.28); flex: none; }
+.brand .brand-partner { height: 34px; filter: none; }
+.footer-logos { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+.footer-logos img:first-child { height: 38px; }
+.footer-logos .brand-sep { height: 34px; align-self: center; margin: 0; }
+.footer-brand .brand-partner { height: 32px; width: auto; }
+@media (max-width: 520px) { .brand { gap: 10px; } .brand img { height: 30px; } .brand .brand-partner { height: 26px; } .footer-brand .brand-partner { height: 30px; } .footer-logos img:first-child { height: 34px; } }
+@media (max-width: 380px) { .brand .brand-partner { height: 20px; } .brand img { height: 26px; } }
+
+/* Pre-Hack popup (home page): the vertical "Apply now" poster */
+.popup[hidden] { display: none; }
+.popup { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.popup__backdrop { position: absolute; inset: 0; background: rgba(8, 4, 12, 0.78); backdrop-filter: blur(3px); animation: popup-fade 0.25s ease-out; }
+.popup__card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; max-height: 100%; outline: none; animation: popup-rise 0.3s ease-out; }
+.popup__poster { display: block; height: min(72vh, 640px); width: auto; max-width: calc(100vw - 32px); aspect-ratio: 3 / 4; object-fit: contain; border-radius: 14px; box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12); background: #12060f; }
+.popup__actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.popup__later { background: none; border: 0; color: var(--muted, #b9b3c0); font: inherit; cursor: pointer; padding: 10px 6px; text-decoration: underline; text-underline-offset: 3px; }
+.popup__later:hover { color: #fff; }
+.popup__x { position: absolute; top: -12px; right: -12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.3); background: #1b0d1a; color: #fff; display: grid; place-items: center; cursor: pointer; }
+.popup__x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.popup__x:hover { background: #2a1327; }
+html.popup-open { overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes popup-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popup-rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .popup__backdrop, .popup__card { animation: none; } }
+@media (max-width: 520px) { .popup__x { top: -8px; right: -4px; } .popup__poster { height: min(68vh, 560px); } }
+.popup__poster-link { display: block; border-radius: 14px; transition: transform 0.2s, box-shadow 0.2s; }
+.popup__poster-link:hover { transform: translateY(-2px); }
+.popup__poster-link:focus-visible { outline: 3px solid var(--cyan, #23ffde); outline-offset: 4px; }
