@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&family=Yellowtail&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=14">
+  <link rel="stylesheet" href="css/site.css?v=15">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -394,7 +394,23 @@
     </div>
   </footer>
 
-  <script src="js/site.js?v=7"></script>
+  <!-- ===================== PRE-HACK POPUP (shows once per visitor; js/site.js, initPopup) ===================== -->
+  <div class="popup" id="prehack-popup" data-popup hidden>
+    <div class="popup__backdrop" data-popup-close></div>
+    <div class="popup__card" role="dialog" aria-modal="true" aria-labelledby="popup-title" tabindex="-1">
+      <h2 id="popup-title" class="sr-only">Apply now: SPIP Hack 2027 Pre-Hack</h2>
+      <button class="popup__x" type="button" data-popup-close aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <img class="popup__poster" data-src="assets/posters/3_4%20Single.webp" width="1080" height="1440" alt="SPIP Hack 2027 poster: Apply now. Innovation Hackathon, March 2027, at SPIP. Email hackathon@spip.in.th or Instagram @spip.hack.">
+      <div class="popup__actions">
+        <a class="btn btn--primary" href="timeline.html#faq-register" data-register>Apply now <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <button class="popup__later" type="button" data-popup-close>Maybe later</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/site.js?v=8"></script>
   <script src="js/notify.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body>

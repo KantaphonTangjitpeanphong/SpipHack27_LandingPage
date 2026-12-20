@@ -340,6 +340,45 @@ function initYear() {
   $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
 }
 
+/* Pre-Hack popup: the "Apply now" poster. Shows once per visitor, 1.5 s after the page loads,
+   and not again after it is closed (remembered in this browser only). Home page only. */
+function initPopup() {
+  const pop = $("[data-popup]");
+  if (!pop) return;
+  const KEY = "spiphack-prehack-popup-v1";
+  try { if (localStorage.getItem(KEY)) return; } catch (e) { /* private mode: just show it */ }
+  const card = $(".popup__card", pop);
+  const img = $(".popup__poster", pop);
+  let lastFocus = null;
+  const close = () => {
+    pop.hidden = true;
+    document.documentElement.classList.remove("popup-open");
+    try { localStorage.setItem(KEY, "1"); } catch (e) { /* ignore */ }
+    document.removeEventListener("keydown", onKey);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  const onKey = (e) => {
+    if (e.key === "Escape") close();
+    if (e.key === "Tab") {
+      const f = $$("a[href], button", card).filter((x) => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  };
+  $$("[data-popup-close]", pop).forEach((el) => el.addEventListener("click", close));
+  $$("a[data-register]", pop).forEach((a) => a.addEventListener("click", () => { try { localStorage.setItem(KEY, "1"); } catch (e) { /* ignore */ } }));
+  setTimeout(() => {
+    if (!img.getAttribute("src")) img.src = img.dataset.src;
+    lastFocus = document.activeElement;
+    pop.hidden = false;
+    document.documentElement.classList.add("popup-open");
+    card.focus();
+    document.addEventListener("keydown", onKey);
+  }, 1500);
+}
+
 initLinks();
 initBanner();
 initPhase();
@@ -351,3 +390,4 @@ initTabs();
 initReveal();
 initSkeletons();
 initYear();
+initPopup();
