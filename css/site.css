@@ -226,6 +226,7 @@ main { display: block; position: relative; }
 .site-header.is-scrolled::after { opacity: 0.8; }
 .header-inner { height: 100%; display: flex; align-items: center; gap: 24px; }
 .brand { flex: none; }
+.brand { display: flex; align-items: center; gap: 14px; }
 .brand img { height: 38px; width: auto; filter: drop-shadow(0 0 10px rgba(234, 70, 85, 0.35)); }
 .nav { margin-left: auto; display: flex; align-items: center; gap: 30px; }
 .nav-links { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; }
@@ -1401,3 +1402,13 @@ html { overflow-x: clip; }
 @media (min-width: 760px) {
   .track .track__step:not(:last-child)::before { height: var(--rail); top: calc(20px - var(--rail) / 2); }
 }
+
+/* Partner logo (Satit Prasarnmit) next to the SPIP Hack logo */
+.brand-sep { width: 1px; align-self: stretch; margin: 6px 0; background: rgba(255, 255, 255, 0.28); flex: none; }
+.brand .brand-partner { height: 34px; filter: none; }
+.footer-logos { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+.footer-logos img:first-child { height: 38px; }
+.footer-logos .brand-sep { height: 34px; align-self: center; margin: 0; }
+.footer-brand .brand-partner { height: 32px; width: auto; }
+@media (max-width: 520px) { .brand { gap: 10px; } .brand img { height: 30px; } .brand .brand-partner { height: 26px; } .footer-brand .brand-partner { height: 30px; } .footer-logos img:first-child { height: 34px; } }
+@media (max-width: 380px) { .brand .brand-partner { height: 20px; } .brand img { height: 26px; } }
