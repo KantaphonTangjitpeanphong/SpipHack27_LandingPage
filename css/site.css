@@ -1434,3 +1434,17 @@ html.popup-open { overflow: hidden; }
 .popup__poster-link { display: block; border-radius: 14px; transition: transform 0.2s, box-shadow 0.2s; }
 .popup__poster-link:hover { transform: translateY(-2px); }
 .popup__poster-link:focus-visible { outline: 3px solid var(--cyan, #23ffde); outline-offset: 4px; }
+
+.subthemes { margin-top: clamp(32px, 5vw, 64px); }
+.subthemes dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 20px;
+  margin: 18px 0 32px;
+}
+.subthemes dl > div { padding: 16px; border-top: 2px solid var(--g4); background: rgba(194, 71, 163, .08); }
+.subthemes dt { font-weight: 600; color: var(--yellow); }
+.subthemes dd { margin: 8px 0 0; color: var(--muted); }
+.mission .about { align-items: start; }
+.mission p { max-width: 65ch; }
+.mission p + p { margin-top: 1em; }

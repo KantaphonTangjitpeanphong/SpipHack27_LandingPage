@@ -13,9 +13,9 @@
   const TEAM = {
     leads: [
       // short: label used on phones, where space is tight
-      { id: "ops", name: "Guts Tangjitpeanphong", role: "Head of Operations", short: "Head of Ops", photo: "assets/team/Guts.webp" },
-      { id: "lead", name: "Moshi Jearanaiphaisan", role: "Team Lead", short: "Team Lead", photo: "assets/team/Moshi.webp" },
+      { id: "lead", name: "Moshi Jearanaiphaisan", role: "President of the Organising Committee & Head of Academics", short: "President of the Organising Committee & Head of Academics", photo: "assets/team/Moshi.webp" },
       { id: "pr", name: "Ja Pachsong", role: "Head of PR", short: "Head of PR", photo: "assets/team/Ja.webp" },
+      { id: "ops", name: "Guts Tangjitpeanphong", role: "Head of Operations", short: "Head of Ops", photo: "assets/team/Guts.webp" },
     ],
     secretaries: [
       { name: "Phoom Pornlertphitiyakul", role: "Secretary", photo: "assets/team/Phoom.webp" },
@@ -62,7 +62,6 @@
         {
           title: "Communications", members: [
             { name: "Marco Thanadsarng", role: "Communications", photo: "assets/team/Marco.webp" },
-            { name: "BamBam Techathanachuen", role: "Communications", photo: "assets/team/Bambam.webp" },
             { name: "Nott Chookul", role: "Communications", photo: "assets/team/Nott.webp" },
           ]
         },
