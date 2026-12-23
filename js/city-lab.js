@@ -22,6 +22,21 @@ const DESIGNS = {
     move: "Trains, boats and safer streets get everyone moving.",
     tech: "Drones, data links and smart buildings light up the skyline.",
   },
+  // Local experiment, shown only at ?city=bangkok: Living city with real Bangkok detail and the SPIP campus
+  bangkok: {
+    name: "Bangkok", load: () => import("./city-lab-bangkok.js?v=3").then((m) => m.createCity), stack: true,
+    start: "This is Bangkok today. Tap a subtheme to change it.",
+    health: "Parks, palms and roof gardens grow, and the riverside fills with runners.",
+    green: "Solar roofs and wind power switch on. The smog lifts, the river clears and the lotus comes back.",
+    move: "The BTS opens beside the school, express boats run, and the traffic finally moves.",
+    tech: "The tangled wires go underground. Drones, data links and smart buildings light up the skyline.",
+    visit: ["Visit SPIP", "Back to the city"],
+    places: {
+      spip: "This is SPIP. The Final happens here on 13\u201314 March.",
+      mount: "The Golden Mount at Wat Saket.", swing: "The Giant Swing.", elephant: "The Elephant Building.",
+      maha: "Mahanakhon, the tower with the missing pixels.", baiyoke: "Baiyoke Tower II.", bridge: "The Rama VIII Bridge.",
+    },
+  },
   2: {
     name: "Tiny planet", load: () => import("./city-lab-planet.js?v=2").then((m) => m.createPlanet),
     start: "One small planet, four districts. Tap a subtheme to visit.",
@@ -70,7 +85,7 @@ if (lab && quiet && supported()) {
   const canvas = lab.querySelector("canvas");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const asked = new URLSearchParams(location.search).get("design");
-  const key = Object.hasOwn(DESIGNS, asked ?? "") ? asked : DEFAULT_DESIGN;
+  const key = params.get("city") === "bangkok" ? "bangkok" : /^[123]$/.test(asked ?? "") ? asked : DEFAULT_DESIGN;
   const design = DESIGNS[key];
   const on = new Set(), seen = new Set();
   let scene = null;
@@ -132,6 +147,24 @@ if (lab && quiet && supported()) {
     if (taps.length >= 5) { taps = []; hackMode(); }
   });
 
+  /* The detailed Bangkok has one more button: fly to the SPIP campus and back */
+  let visit = null, away = false;
+  const goTo = (there) => {
+    away = there;
+    visit.textContent = design.visit[there ? 1 : 0];
+    if (there) note.textContent = design.places.spip; else show([...on].pop());
+    scene?.visit(there);
+  };
+  if (design.visit) {
+    visit = pause.cloneNode();
+    visit.removeAttribute("data-lab-pause"); visit.removeAttribute("aria-pressed");
+    visit.hidden = false;
+    visit.addEventListener("click", () => goTo(!away));
+    pause.before(visit);
+    goTo(false);
+  }
+  const onPlace = (id) => { if (id === "spip") goTo(!away); else note.textContent = design.places[id]; };
+
   const giveUp = (why) => {
     console.warn("3D block switched off:", why);
     lab.hidden = true;
@@ -142,7 +175,7 @@ if (lab && quiet && supported()) {
     io.disconnect();
     try {
       const create = await design.load();
-      scene = create(canvas, { calm, onEgg, onLost: () => giveUp("the graphics context was lost") });
+      scene = create(canvas, { calm, onEgg, onPlace, onLost: () => giveUp("the graphics context was lost") });
       scene.set(on, [...on].pop());
       scene.pause(pause.getAttribute("aria-pressed") === "true");
       lab.classList.add("is-ready");

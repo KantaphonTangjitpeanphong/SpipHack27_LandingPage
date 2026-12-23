@@ -78,6 +78,17 @@
 @media (prefers-reduced-motion: reduce) { .lab.is-hacked .lab__canvas { animation: none; filter: hue-rotate(150deg); } }
 @media (prefers-reduced-motion: reduce) { .lab *, .lab *::before { transition: none !important; } }
 
+/* The detailed Bangkok (?city=bangkok): a taller picture, and room for two buttons in the corner */
+.lab[data-design="bangkok"] .lab__stage { height: clamp(360px, 48vw, min(740px, 66vh)); }
+.lab[data-design="bangkok"] .lab__canvas {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 4%, #000 86%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 4%, #000 86%, transparent);
+}
+.lab[data-design="bangkok"] .lab__corner { gap: 8px; top: 6px; bottom: auto; }
+@media (max-width: 700px) {
+  .lab[data-design="bangkok"] .lab__stage { height: clamp(330px, 112vw, min(500px, 58vh)); }
+}
+
 /* ---------- Living city, quieter versions (js/city-quiet.js) ---------- */
 .lab--quiet .lab__stage::before { background: radial-gradient(56% 60% at 50% 50%, rgba(194, 71, 163, 0.34), transparent 74%); opacity: 0.7; }
 .lab--dusk .lab__stage::before { background: radial-gradient(60% 62% at 34% 56%, rgba(250, 92, 21, 0.34), rgba(194, 71, 163, 0.26) 45%, transparent 76%); opacity: 1; }
