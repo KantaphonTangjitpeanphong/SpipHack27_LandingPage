@@ -23,7 +23,7 @@ const LOOKS = {
   dusk: {
     fov: 28, sun: { x: -15, y: 6, s: 15 }, phoneSun: { x: -9, y: 12, s: 11 },
     today: [0, 0.13, 45, 0, 4.4, 0], health: [-0.12, 0.3, 30, -0.5, 1.6, 5], green: [0.1, 0.26, 41, 1, 3.8, -4],
-    move: [-0.1, 0.2, 31, 1, 2.8, -1], tech: [-0.16, 0.14, 35, 7, 5.6, -5],
+    move: [-0.1, 0.19, 34, 1, 3.9, -1], tech: [-0.16, 0.14, 35, 7, 5.6, -5],
     phone: { today: [0, 0.15, 58, 0, 5, 0], health: [-0.1, 0.32, 40, -0.5, 2, 5], green: [0.1, 0.28, 52, 1.5, 4.5, -4], move: [-0.1, 0.22, 42, 1, 3, -1], tech: [-0.16, 0.16, 46, 7, 6, -5] },
   },
   model: {
@@ -192,6 +192,7 @@ export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk" }) 
     if (Math.hypot(x, z) > R - 2.6 || Math.abs(x - riverX(z)) < RIVER + 3.4) continue;
     if (Math.hypot(x - TEMPLE.x, z - TEMPLE.z) < 5.6 || Math.hypot(x - TOWER.x, z - TOWER.z) < 3) continue;
     if (z > 3 && (chance < 0.45 || (N !== 1 && (z > 6 || Math.abs(x) < 11)))) continue; // an open foreground is quieter
+    if (N !== 1 && j === 0 && x > 6 && x < 10) continue; // keeps the train and the tower in clear view
     const centre = Math.exp(-((x - 11) ** 2 + (z + 10) ** 2) / 80) + 0.55 * Math.exp(-((x + 13) ** 2 + (z + 13) ** 2) / 50);
     const h = z > 3 ? 0.8 + h0 * 0.9 : 1.2 + h0 * 1.3 + centre * (3.4 + h0 * 3);
     blocks.push({ x, z, w, dp, h });
