@@ -16,7 +16,7 @@ const CHANGES = {
 const EGGS = { sun: "The future is bright.", lanterns: "Make a wish.", hack: "Hack mode." };
 /* ▲▲▲ */
 
-export function startQuiet(lab, look, pick) {
+export function startQuiet(lab, look, pick, mix = false) {
   const $ = (n) => lab.querySelector(`[data-lab-${n}]`);
   const dl = lab.parentElement.querySelector("dl"), cards = [...dl.children];
   const row = lab.querySelector(".lab__ideas"), rowButtons = [...row.children], ids = rowButtons.map((b) => b.dataset.idea);
@@ -51,7 +51,21 @@ export function startQuiet(lab, look, pick) {
     lab.style.setProperty("--lab-on", i < 0 ? 0.35 : 0.6);
     scene?.set(chosen);
   };
-  buttons.forEach((b) => b.addEventListener("click", () => { chosen = chosen === b.dataset.idea ? null : b.dataset.idea; show(); }));
+  /* A/B test (&mix=1): each card switches on and off by itself */
+  const on = new Set();
+  const showMix = (last) => {
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(on.has(b.dataset.idea))));
+    cards.forEach((c, n) => c.classList.toggle("is-lit", on.has(ids[n])));
+    note.textContent = on.size === 4 ? "All four together: the City of Tomorrow." : on.size ? CHANGES[last] : START;
+    scene?.setMany([...on]);
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => {
+    if (!mix) return;
+    const id = b.dataset.idea;
+    if (!on.delete(id)) on.add(id);
+    showMix(on.has(id) ? id : [...on].pop());
+  }));
+  buttons.forEach((b) => b.addEventListener("click", () => { if (mix) return; chosen = chosen === b.dataset.idea ? null : b.dataset.idea; show(); }));
   pause.addEventListener("click", () => {
     const paused = pause.getAttribute("aria-pressed") !== "true";
     pause.setAttribute("aria-pressed", String(paused)); scene?.pause(paused);
@@ -78,8 +92,8 @@ export function startQuiet(lab, look, pick) {
     io.disconnect();
     try {
       const { createQuietCity } = await import("./city-quiet-scene.js");
-      scene = createQuietCity(canvas, { calm, look, onEgg, onLost: () => giveUp("the graphics context was lost") });
-      scene.set(chosen); scene.pause(pause.getAttribute("aria-pressed") === "true");
+      scene = createQuietCity(canvas, { calm, look, mix, onEgg, onLost: () => giveUp("the graphics context was lost") });
+      if (mix) scene.setMany([...on]); else scene.set(chosen); scene.pause(pause.getAttribute("aria-pressed") === "true");
       lab.classList.add("is-ready");
     } catch (err) { giveUp(err); }
   }, { rootMargin: "700px 0px" });

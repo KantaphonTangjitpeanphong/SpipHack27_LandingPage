@@ -61,7 +61,7 @@ const quiet = { dusk: "cards", model: "row", line: "cards" }[params.get("city")]
 
 if (lab && quiet && supported()) {
   const pick = /^(cards|row)$/.test(params.get("pick")) ? params.get("pick") : quiet;
-  import("./city-quiet.js").then((m) => m.startQuiet(lab, params.get("city"), pick)).catch((e) => console.warn("3D block switched off:", e));
+  import("./city-quiet.js").then((m) => m.startQuiet(lab, params.get("city"), pick, params.get("mix") === "1")).catch((e) => console.warn("3D block switched off:", e));
 } else if (lab && supported()) {
   const $ = (name) => lab.querySelector(`[data-lab-${name}]`);
   const buttons = [...lab.querySelectorAll("[data-idea]")];

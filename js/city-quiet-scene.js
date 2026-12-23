@@ -40,7 +40,7 @@ const LOOKS = {
   },
 };
 
-export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk" }) {
+export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk", mix = false }) {
   const L = LOOKS[look], N = { dusk: 0, model: 1, line: 2 }[look];
   let phone = false, fresh = 3;
   const stage = createStage(canvas, {
@@ -249,7 +249,7 @@ export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk" }) 
 
   /* ---------- SUSTAINABILITY: clean river, solar roofs, wind power ---------- */
   const panels = [];
-  roofs.forEach((b) => { const nx = Math.max(1, Math.floor(b.w / 0.9)); for (let a = 0; a < nx; a++) for (const c of [-0.5, 0.5]) panels.push({ x: b.x + (a - (nx - 1) / 2) * 0.86, y: b.h + 0.2, z: b.z + c, sx: 0.74, sy: 0.06, sz: 0.74, rx: 0.45, d: clamp01(Math.hypot(b.x, b.z) / 24) }); });
+  roofs.forEach((b, i) => { if (mix && i % 2) return; /* those roofs have trees */ const nx = Math.max(1, Math.floor(b.w / 0.9)); for (let a = 0; a < nx; a++) for (const c of [-0.5, 0.5]) panels.push({ x: b.x + (a - (nx - 1) / 2) * 0.86, y: b.h + 0.2, z: b.z + c, sx: 0.74, sy: 0.06, sz: 0.74, rx: 0.45, d: clamp01(Math.hypot(b.x, b.z) / 24) }); });
   pop(box, lit(N === 1 ? 0x2b6f86 : C.cyan, { emissive: C.cyan, emissiveIntensity: N === 1 ? 0.25 : 0.2 }), panels, green);
   const spots = [[-17, -7], [-13.5, -14.5], [15.5, -13]];
   const pale = lit(0xffffff, { emissive: 0xffffff, emissiveIntensity: N === 1 ? 0 : 0.25 });
@@ -341,7 +341,7 @@ export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk" }) 
       u.value = toward(u.value, want[id], still ? 1 : dt / (want[id] ? 1.5 : 0.7));
       busy ||= u.value !== want[id];
     }
-    U.uDim.value = toward(U.uDim.value, chosen && chosen !== "tech" ? 1 : 0, still ? 1 : dt / 0.8);
+    U.uDim.value = toward(U.uDim.value, chosen && chosen !== "tech" && chosen !== "all" ? 1 : 0, still ? 1 : dt / 0.8);
     lanterns = toward(lanterns, wantLanterns, still ? 1 : dt / 1.2);
     busy ||= lanterns !== wantLanterns;
     pops.forEach((f) => f());
@@ -349,7 +349,7 @@ export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk" }) 
     links.forEach((l) => { l.visible = U.uTech.value > 0; });
 
     // Ease the camera to whatever has just changed
-    const goal = (phone ? L.phone : L)[chosen || "today"];
+    const goal = (phone ? L.phone : L)[chosen === "all" ? "green" : chosen || "today"];
     if (!view || still || wasPhone !== phone) view = [...goal]; else {
       const k = 1 - Math.exp(-dt * 2.6);
       view = view.map((v, i) => { const d = goal[i] - v; if (Math.abs(d) > 0.002) busy = true; return v + d * k; });
@@ -369,6 +369,8 @@ export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk" }) 
   return {
     // A new choice starts from a clean view: no drag, no leftover surprise
     set(id) { chosen = id; drag.to = 0; wantLanterns = 0; shades.visible = false; IDEAS.forEach((k) => { want[k] = k === id ? 1 : 0; }); stage.wake(); },
+    // A/B test: several subthemes at once, seen from one steady wide view
+    setMany(ids) { this.set(ids.length > 1 ? "all" : ids[0] || null); IDEAS.forEach((k) => { want[k] = ids.includes(k) ? 1 : 0; }); },
     pause: stage.pause,
   };
 }
