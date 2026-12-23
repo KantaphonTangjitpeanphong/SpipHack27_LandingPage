@@ -9,7 +9,7 @@
      pause(bool)    stop or restart the movement
    ================================================================= */
 import * as THREE from "./vendor/three/three.module.min.js";
-import * as B from "./city-bangkok-parts.js";
+import * as B from "./city-bangkok-parts.js?v=2";
 
 THREE.ColorManagement.enabled = false; // work directly in screen colours, so the palette matches the CSS
 const { C, mix: blend } = B;

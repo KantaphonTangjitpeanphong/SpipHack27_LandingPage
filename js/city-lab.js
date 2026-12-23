@@ -24,7 +24,7 @@ const DESIGNS = {
   },
   // Local experiment, shown only at ?city=bangkok: Living city with real Bangkok detail and the SPIP campus
   bangkok: {
-    name: "Bangkok", load: () => import("./city-lab-bangkok.js?v=3").then((m) => m.createCity), stack: true,
+    name: "Bangkok", load: () => import("./city-lab-bangkok.js?v=4").then((m) => m.createCity), stack: true,
     start: "This is Bangkok today. Tap a subtheme to change it.",
     health: "Parks, palms and roof gardens grow, and the riverside fills with runners.",
     green: "Solar roofs and wind power switch on. The smog lifts, the river clears and the lotus comes back.",

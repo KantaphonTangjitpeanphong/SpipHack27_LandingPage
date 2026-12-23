@@ -388,10 +388,10 @@ export function paintSpip(ctx, w, h, seal) {
   ctx.save(); ctx.translate(X(0.3), Y(4.66)); ctx.rotate(0.115); ctx.fillStyle = "#5a5a70";
   ctx.font = `600 ${h * 0.027}px "Noto Sans Thai", Thonburi, sans-serif`; ctx.fillText("โรงเรียนสาธิต มศว ประสานมิตร", 0, 0, w * 0.62);
   ctx.restore();
-  // The seal, high on the pointed wall
-  const r = w * 0.066, cx = X(0.115), cy = Y(5.42);
-  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
-  if (seal) ctx.drawImage(seal, 0, 0, seal.naturalHeight, seal.naturalHeight, cx - r * 1.12, cy - r * 1.12, r * 2.24, r * 2.24);
+  // The seal, high on the pointed wall: sized and placed so its whole red border clears the sloping edge
+  const r = w * 0.06, ry = r * (W * 1.03 / w) / (SPIP_H / h), cx = X(0.0896), cy = Y(5.3); // ry keeps it round on the curved wall
+  ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.ellipse(cx, cy, r, ry, 0, 0, 7); ctx.fill();
+  if (seal) ctx.drawImage(seal, 0, 0, seal.naturalHeight, seal.naturalHeight, cx - r * 1.12, cy - ry * 1.12, r * 2.24, ry * 2.24);
 }
 export function spipCampus() {
   const k = kit(), white = mix(C.grey, C.white, 0.9), blue = 0x2f55c8;
