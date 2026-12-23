@@ -77,3 +77,35 @@
 @keyframes lab-hack { to { filter: hue-rotate(720deg); } }
 @media (prefers-reduced-motion: reduce) { .lab.is-hacked .lab__canvas { animation: none; filter: hue-rotate(150deg); } }
 @media (prefers-reduced-motion: reduce) { .lab *, .lab *::before { transition: none !important; } }
+
+/* ---------- Living city, quieter versions (js/city-quiet.js) ---------- */
+.lab--quiet .lab__stage::before { background: radial-gradient(56% 60% at 50% 50%, rgba(194, 71, 163, 0.34), transparent 74%); opacity: 0.7; }
+.lab--dusk .lab__stage::before { background: radial-gradient(60% 62% at 34% 56%, rgba(250, 92, 21, 0.34), rgba(194, 71, 163, 0.26) 45%, transparent 76%); opacity: 1; }
+.lab--quiet .lab__stage { height: clamp(220px, 46vw, min(600px, 56vh)); }
+.lab--quiet .lab__ui { margin-top: 0; }
+.lab--quiet .lab__words { min-height: 0; }
+.lab--quiet .lab__note { margin: 0 auto; min-height: 1.5em; font-size: 1.05rem; }
+.lab--quiet [hidden] { display: none; }
+.lab--row .lab__say { min-height: 3em; margin: 0 auto; }
+.lab--row .lab__ui { display: flex; flex-direction: column; align-items: center; }
+.lab--row .lab__ideas { order: -1; margin: 0 0 18px; }
+.lab--row .lab__say:empty { display: none; }
+/* The four official cards are the controls */
+.subthemes dl.is-picker { margin-top: 18px; }
+.subthemes dl.is-picker > div { position: relative; cursor: pointer; }
+.subthemes dl.is-picker > div:hover { border-top-color: var(--yellow); }
+.subthemes dl.is-picker button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.subthemes dl.is-picker button::after { content: ""; position: absolute; inset: 0; }
+.subthemes dl.is-picker button:focus-visible { outline: none; }
+.subthemes dl.is-picker button:focus-visible::after { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.subthemes dl.is-picker > div.is-lit { box-shadow: inset 0 0 0 1.5px var(--cyan); }
+.subthemes dl.is-picker > div.is-lit dt { color: var(--cyan); }
+/* Phones: the city stays in view while the four cards scroll under it */
+@media (max-width: 700px) and (min-height: 560px) {
+  body:where(:has(.lab--cards)) { overflow-x: clip; } /* hidden would stop the picture from staying in view */
+  .lab--cards { position: sticky; top: 66px; z-index: 5; margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%) 14px; background: linear-gradient(180deg, #1f0b1a calc(100% - 14px), transparent); }
+  .lab--cards .lab__stage { height: clamp(210px, 35vh, 300px); }
+  .lab--cards .lab__note { font-size: 0.98rem; }
+  .subthemes dl.is-picker button { scroll-margin-top: 420px; } /* keyboard focus stays clear of the picture */
+  .subthemes dl.is-picker { gap: 12px; margin-top: 4px; }
+}

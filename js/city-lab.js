@@ -55,7 +55,14 @@ function supported() {
   } catch (e) { return false; }
 }
 
-if (lab && supported()) {
+/* Local experiment: quieter versions of Living city, each at its own address (?city=dusk, model or line) */
+const params = new URLSearchParams(location.search);
+const quiet = { dusk: "cards", model: "row", line: "cards" }[params.get("city")];
+
+if (lab && quiet && supported()) {
+  const pick = /^(cards|row)$/.test(params.get("pick")) ? params.get("pick") : quiet;
+  import("./city-quiet.js").then((m) => m.startQuiet(lab, params.get("city"), pick)).catch((e) => console.warn("3D block switched off:", e));
+} else if (lab && supported()) {
   const $ = (name) => lab.querySelector(`[data-lab-${name}]`);
   const buttons = [...lab.querySelectorAll("[data-idea]")];
   const cards = [...lab.parentElement.querySelectorAll("dl > div")]; // same order as the buttons
@@ -70,7 +77,7 @@ if (lab && supported()) {
 
   lab.hidden = false;
   lab.dataset.design = key;
-  if (asked || /^(localhost|127\.0\.0\.1)$|\.vercel\.app$/.test(location.hostname)) {
+  if (asked) {
     bar.hidden = false;
     bar.querySelectorAll("a").forEach((a) => { if (a.dataset.design === key) a.setAttribute("aria-current", "true"); });
   }
