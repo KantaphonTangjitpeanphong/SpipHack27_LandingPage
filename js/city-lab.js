@@ -24,17 +24,26 @@ const DESIGNS = {
   },
   // Local experiment, shown only at ?city=bangkok: Living city with real Bangkok detail and the SPIP campus
   bangkok: {
-    name: "Bangkok", load: () => import("./city-lab-bangkok.js?v=4").then((m) => m.createCity), stack: true,
+    name: "Bangkok", load: () => import("./city-lab-bangkok.js?v=6").then((m) => m.createCity), stack: true,
     start: "This is Bangkok today. Tap a subtheme to change it.",
     health: "Parks, palms and roof gardens grow, and the riverside fills with runners.",
     green: "Solar roofs and wind power switch on. The smog lifts, the river clears and the lotus comes back.",
     move: "The BTS opens beside the school, express boats run, and the traffic finally moves.",
     tech: "The tangled wires go underground. Drones, data links and smart buildings light up the skyline.",
     visit: ["Visit SPIP", "Back to the city"],
+    here: "This is SPIP. The Final happens here on 13\u201314 March.",
+    hint: "Tap a landmark to see what it is, or drag to look around.",
+    // Name tags: shown above a landmark when it is tapped
     places: {
-      spip: "This is SPIP. The Final happens here on 13\u201314 March.",
-      mount: "The Golden Mount at Wat Saket.", swing: "The Giant Swing.", elephant: "The Elephant Building.",
-      maha: "Mahanakhon, the tower with the missing pixels.", baiyoke: "Baiyoke Tower II.", bridge: "The Rama VIII Bridge.",
+      spip: ["SPIP", "Satit Prasarnmit International Programme"],
+      arun: ["Wat Arun", "The Temple of Dawn. Make a wish, the lanterns are up."],
+      mount: ["Golden Mount", "The golden chedi of Wat Saket, on its own hill"],
+      swing: ["Giant Swing", "The tall red frame in front of Wat Suthat"],
+      elephant: ["Elephant Building", "A tower block shaped like an elephant"],
+      maha: ["Mahanakhon", "The skyscraper with the missing pixels"],
+      baiyoke: ["Baiyoke Tower II", "Once the tallest building in Thailand"],
+      bridge: ["Rama VIII Bridge", "One tower holds up all the cables"],
+      sun: ["Easter egg!", "The future is bright, so the sun got sunglasses."],
     },
   },
   2: {
@@ -108,7 +117,7 @@ if (lab && quiet && supported()) {
     cards.forEach((c, n) => c.classList.toggle("is-lit", active.has(buttons[n]?.dataset.idea)));
     count.textContent = design.stack ? `${score} of ${buttons.length} subthemes on` : `${score} of ${buttons.length} subthemes explored`;
     say.textContent = i >= 0 ? cards[i].querySelector("dd").textContent : design.start;
-    note.textContent = all ? DONE : i >= 0 ? design[last] : "";
+    note.textContent = all ? DONE : i >= 0 ? design[last] : design.hint ?? "";
     lab.style.setProperty("--lab-on", design.stack ? score / buttons.length : last ? 0.8 : 0.4);
     cta.classList.toggle("is-on", all);
     scene?.set(on, last);
@@ -152,7 +161,7 @@ if (lab && quiet && supported()) {
   const goTo = (there) => {
     away = there;
     visit.textContent = design.visit[there ? 1 : 0];
-    if (there) note.textContent = design.places.spip; else show([...on].pop());
+    if (there) note.textContent = design.here; else show([...on].pop());
     scene?.visit(there);
   };
   if (design.visit) {
@@ -163,7 +172,20 @@ if (lab && quiet && supported()) {
     pause.before(visit);
     goTo(false);
   }
-  const onPlace = (id) => { if (id === "spip") goTo(!away); else note.textContent = design.places[id]; };
+  /* ...and a name tag that points at the landmark you tapped */
+  let tag = null;
+  if (design.places) {
+    tag = document.createElement("p");
+    tag.className = "lab__tag"; tag.hidden = true;
+    canvas.after(tag);
+  }
+  const onPlace = (id) => {
+    tag.hidden = !id;
+    if (!id) return;
+    const name = document.createElement("strong");
+    name.textContent = design.places[id][0];
+    tag.replaceChildren(name, design.places[id][1]);
+  };
 
   const giveUp = (why) => {
     console.warn("3D block switched off:", why);
@@ -175,7 +197,7 @@ if (lab && quiet && supported()) {
     io.disconnect();
     try {
       const create = await design.load();
-      scene = create(canvas, { calm, onEgg, onPlace, onLost: () => giveUp("the graphics context was lost") });
+      scene = create(canvas, { calm, onEgg, onPlace, tag, onLost: () => giveUp("the graphics context was lost") });
       scene.set(on, [...on].pop());
       scene.pause(pause.getAttribute("aria-pressed") === "true");
       lab.classList.add("is-ready");

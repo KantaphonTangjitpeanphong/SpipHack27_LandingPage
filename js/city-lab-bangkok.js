@@ -3,7 +3,7 @@
    Same four subthemes and controls as city-lab-scene.js (the original).
    Built from code only: shapes are in city-bangkok-parts.js. Official palette.
 
-   createCity(canvas, { calm, onLost, onEgg, onPlace }) returns:
+   createCity(canvas, { calm, onLost, onPlace, tag }) returns:
      set(ideas)     a Set with any of: health, green, move, tech
      visit(bool)    fly to the SPIP campus, or back to the whole city
      pause(bool)    stop or restart the movement
@@ -31,7 +31,7 @@ vec3 air(vec3 col, vec3 w, float shine){
 }
 `;
 
-export function createCity(canvas, { calm, onLost, onEgg = () => {}, onPlace = () => {} }) {
+export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = null }) {
   const lite = Math.min(window.innerWidth, screen.width) < 700; // phones get fewer extras
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -714,21 +714,77 @@ export function createCity(canvas, { calm, onLost, onEgg = () => {}, onPlace = (
   mover(krathong, paint, 70, wish, (i, t, p) => { const z = loopZ(i * 2.7 + t * 0.35); p.set(riverX(z) + Math.sin(i * 5.3) * 2.7, 0.03, z); });
 
   /* ---------- Camera, input, size ---------- */
-  const places = [["spip", ...onCampus(0.6, 0), 2.6, 0.17], ["lanterns", TEMPLE.x, TEMPLE.z, 3.4, 0.13], ["mount", -17, 8.7, 3, 0.09], ["swing", -12.9, 14.2, 1.7, 0.06], ["elephant", -18, -3, 3, 0.09], ["maha", TOWER.x, TOWER.z, 8.5, 0.11], ["baiyoke", 6, -14, 9.5, 0.07], ["bridge", riverX(BRIDGE_Z) - 5, BRIDGE_Z, 5, 0.09]];
-  function tap(ev) {
-    const area = canvas.getBoundingClientRect(), x = ev.clientX - area.left, y = ev.clientY - area.top;
-    const far = () => { spot.project(camera); return Math.hypot((spot.x + 1) / 2 * area.width - x, (1 - spot.y) / 2 * area.height - y) / area.height; };
-    const zoom = 1 + smooth(trip.value) * 2.4;
-    const hit = places.map(([id, px, pz, py, size]) => { spot.set(px, py, pz); return [id, far() / (size * zoom)]; }).filter((h) => h[1] < 1).sort((a, b) => a[1] - b[1])[0];
-    if (hit && hit[0] === "lanterns") { egg.want = egg.want ? 0 : 1; if (egg.want) onEgg("lanterns"); wake(); return; }
-    if (hit) { onPlace(hit[0]); return; }
-    sun.getWorldPosition(spot);
-    if (far() < 0.2) { shades.visible = !shades.visible; if (shades.visible) onEgg("sun"); wake(); }
+  /* Clicks: what is under the pointer? Each landmark has boxes that follow its shape [x, x, y, y, z, z];
+     ordinary buildings block what is behind them. */
+  const solid = (id, ...sizes) => sizes.map(([a, b, c, d, f, g]) => ({ id, box: new THREE.Box3(new THREE.Vector3(a, c, f), new THREE.Vector3(b, d, g)) }));
+  const targets = [
+    ...solid("spip", [10.5, 17.3, 0, 4.3, 8.2, 12.1], [10.5, 11.5, 4.2, 5.7, 10.2, 11], [14.6, 16.1, 0, 6.1, 8.2, 9.5], [14.8, 18.1, 2.9, 4.2, 10.9, 11.3], [11.5, 14.4, 0, 1, 12.9, 13.3]),
+    ...solid("arun", [-10.4, -3.6, 0, 1.6, 6.6, 13.4], [-8.4, -5.6, 1.6, 4.4, 8.6, 11.4], [-7.9, -6.1, 4.4, 8.9, 9.1, 10.9], [-10.9, -5.5, 0, 2.1, 15.2, 17.4]),
+    ...solid("mount", [-19.6, -14.2, 0, 1.4, 5.9, 11.4], [-19, -15.2, 1.4, 2.7, 6.8, 10.6], [-18, -16, 2.7, 5.5, 7.7, 9.7]),
+    ...solid("swing", [-13.9, -11.9, 0, 3.5, 13.3, 15.2]),
+    ...solid("elephant", [-20.6, -15.1, 0, 5.1, -3.7, -2.2]),
+    ...solid("maha", [TOWER.x - 1.15, TOWER.x + 1.15, 0, TOWER_H, TOWER.z - 1.15, TOWER.z + 1.15]),
+    ...solid("baiyoke", [4.7, 7.3, 0, 13.5, -15.2, -12.8]),
+    ...solid("bridge", [-12.1, -10.9, 0, 8.9, -8.6, -7.4], [-11, -7, 1, 6.2, -8.6, -7.4], [-7, -3, 1, 4, -8.6, -7.4], [-15.3, 1.7, 0.9, 2.2, -8.6, -7.4]),
+    ...blocks.map((b) => solid(null, [b.x - b.w / 2, b.x + b.w / 2, 0, b.h, b.z - b.dp / 2, b.z + b.dp / 2])[0]),
+  ];
+  // Where each name tag points
+  const peaks = { spip: [13.6, 5.3, 10.4], arun: [TEMPLE.x, 8.9, TEMPLE.z], mount: [-17, 5.6, 8.7], swing: [-12.9, 3.6, 14.2], elephant: [-18, 5.1, -3], maha: [TOWER.x, TOWER_H, TOWER.z], baiyoke: [6, 12, -14], bridge: [-11.5, 8.9, BRIDGE_Z] };
+  const caster = new THREE.Raycaster(), at = new THREE.Vector2(), hitPoint = new THREE.Vector3(), wide = new THREE.Box3();
+  const openSky = (ray) => !(ray.direction.y < 0 && Math.hypot(ray.origin.x - ray.direction.x * ray.origin.y / ray.direction.y, ray.origin.z - ray.direction.z * ray.origin.y / ray.direction.y) < 27);
+  const aim = (x, y) => { caster.setFromCamera(at.set(x, y), camera); return caster.ray; };
+  const glasses = () => { shades.getWorldPosition(spot).project(camera); return openSky(aim(spot.x, spot.y)); }; // is the sun high enough to wear them?
+  function under(ev) {
+    const area = canvas.getBoundingClientRect(), x = (ev.clientX - area.left) / area.width * 2 - 1, y = 1 - (ev.clientY - area.top) / area.height * 2;
+    const ray = aim(x, y), extra = ev.pointerType === "touch" ? 0.4 : 0.08; // fingers get a little more room
+    let best = Infinity, id = null, blocked = false;
+    for (const t of targets) {
+      if (!ray.intersectBox(t.id ? wide.copy(t.box).expandByScalar(extra) : t.box, hitPoint)) continue;
+      const d = hitPoint.distanceTo(ray.origin);
+      if (d < best) { best = d; id = t.id; blocked = true; }
+    }
+    if (blocked || !openSky(ray)) return id;
+    sun.getWorldPosition(spot).project(camera);
+    const half = Math.tan(camera.fov * Math.PI / 360) * 130; // the sun stands 130 away from the camera
+    return Math.hypot((x - spot.x) * half * camera.aspect, (y - spot.y) * half) < sun.scale.y && glasses() ? "sun" : null;
   }
+  // One landmark at a time shows its name. Wat Arun also releases lanterns, and the sun puts on sunglasses.
+  let picked = null, tagW = 0, tagH = 0;
+  function choose(id) {
+    picked = id;
+    egg.want = id === "arun" ? 1 : 0;
+    shades.visible = id === "sun";
+    onPlace(id);
+    if (tag && id) { tagW = tag.offsetWidth; tagH = tag.offsetHeight; }
+    wake();
+  }
+  function placeTag() {
+    if (!tag || !picked) return;
+    if (picked === "sun") { if (!glasses()) { choose(null); return; } spot.set(0, 0.95, 0); sun.localToWorld(spot); } else spot.set(...peaks[picked]);
+    spot.project(camera);
+    const w = canvas.clientWidth, h = canvas.clientHeight, x = (spot.x + 1) / 2 * w, y = (1 - spot.y) / 2 * h, left = Math.min(Math.max(x, tagW / 2 + 8), w - tagW / 2 - 8);
+    tag.style.opacity = spot.z < 1 && x > 0 && x < w && y < h ? 1 : 0;
+    tag.style.setProperty("--tip", `${Math.max(-tagW / 2 + 18, Math.min(tagW / 2 - 18, x - left))}px`);
+    tag.style.transform = `translate(${left - tagW / 2}px, ${Math.max(56, y - tagH - 12)}px)`;
+  }
+
   let drag = 0, dragTo = 0, held = null;
-  canvas.addEventListener("pointerdown", (ev) => { held = { x: ev.clientX, from: dragTo }; canvas.setPointerCapture(ev.pointerId); });
-  canvas.addEventListener("pointermove", (ev) => { if (held) { dragTo = held.from - (ev.clientX - held.x) * 0.006; wake(); } });
-  canvas.addEventListener("pointerup", (ev) => { if (held && Math.abs(ev.clientX - held.x) < 8) tap(ev); });
+  canvas.addEventListener("pointerdown", (ev) => {
+    if (!ev.isPrimary || ev.button) return;
+    held = { x: ev.clientX, y: ev.clientY, from: dragTo, moving: false };
+    canvas.setPointerCapture(ev.pointerId);
+  });
+  canvas.addEventListener("pointermove", (ev) => {
+    if (!held) { if (ev.pointerType === "mouse") canvas.style.cursor = under(ev) ? "pointer" : ""; return; }
+    // A shaky click is still a click: the city turns only after a clear pull
+    if (!held.moving) { if (Math.hypot(ev.clientX - held.x, ev.clientY - held.y) < 7) return; held.moving = true; held.x = ev.clientX; canvas.style.cursor = ""; }
+    dragTo = held.from - (ev.clientX - held.x) * 0.006;
+    if (away) dragTo = Math.max(-0.7, Math.min(0.7, dragTo)); // stay in front of the school
+    wake();
+  });
+  canvas.addEventListener("pointerup", (ev) => {
+    if (held && !held.moving) { const id = under(ev); choose(id === picked ? null : id); }
+  });
   for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => { held = null; });
 
   let ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -789,6 +845,7 @@ export function createCity(canvas, { calm, onLost, onEgg = () => {}, onPlace = (
     sun.position.set(0, (narrow ? -7 : -8) + smooth(U.uSun.value) * (narrow ? 20 : 21) + f * 6, -130);
 
     renderer.render(scene, camera);
+    placeTag();
 
     // Under about 25 frames a second: lower the resolution instead of stuttering
     if (raw < 0.25 && ++counted > 20) {
@@ -814,7 +871,7 @@ export function createCity(canvas, { calm, onLost, onEgg = () => {}, onPlace = (
 
   return {
     set(ideas) { IDEAS.forEach((id) => { want[id] = ideas.has(id) ? 1 : 0; }); wake(); },
-    visit(on) { away = on ? 1 : 0; dragTo = drag = 0; wake(); },
+    visit(on) { away = on ? 1 : 0; dragTo = drag = 0; choose(null); },
     pause(on) { paused = on; wake(); },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio, blocks: blocks.length, drones: dots.length }),
   };
