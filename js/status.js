@@ -9,7 +9,7 @@
 /* ▼▼▼ ★ EDIT HERE: paste the web app URL from Apps Script (Deploy > Manage deployments).
    It looks like https://script.google.com/macros/s/AKfy.../exec
    While it is empty, the page says the status check opens soon. ▼▼▼ */
-const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbz7peBZvc4Mq1KZw84i5A4TTM1PT4RrSqNeLM4-ALEA-GdxZPNx5oagY5HQ0r29Yda1rg/exec";
+const STATUS_API_URL = "https://script.google.com/macros/s/AKfycbxT0tyzj7Hfj0ULYBizbewBp1lxyryTSNGLdCW8DCCqiAc-iv3C3D_STSozJB6O1VObQA/exec";
 
 (function () {
   const form = document.getElementById("status-form");

@@ -1,0 +1,15 @@
+@supports (animation-timeline: view()) and (animation-range: entry 0% cover 20%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .subthemes dl > div, .branch, .mission .wrap, .steps > li,
+    .prize, .tl__item, .faq-group > h3, .status-help, .track > li,
+    .sponsors-grid > li, .sponsors-cta__actions, .closing h2 {
+      animation: scroll-arrival 1s linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+  }
+}
+@keyframes scroll-arrival {
+  from { translate: 0 18px; opacity: .72; }
+  to { translate: 0 0; opacity: 1; }
+}
