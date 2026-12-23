@@ -1,0 +1,60 @@
+/* "Reimagine this city": the interactive 3D block above the subthemes (js/city-lab.js) */
+.lab { --lab-on: 0; margin-top: 8px; }
+.lab[hidden] { display: none; }
+.lab__stage {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: clamp(400px, 46vw, 640px);
+}
+/* Sunset glow behind the city. It grows with every idea that is switched on. */
+.lab__stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(38% 46% at 50% 42%, rgba(250, 92, 21, 0.5), transparent 72%),
+    radial-gradient(62% 60% at 50% 46%, rgba(194, 71, 163, 0.5), transparent 74%);
+  opacity: calc(0.16 + var(--lab-on) * 0.84);
+  transition: opacity 1.6s var(--ease);
+}
+.lab__canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 0.9s ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 84%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 9%, #000 84%, transparent);
+}
+.lab.is-ready .lab__canvas { opacity: 1; }
+.lab__canvas:active { cursor: grabbing; }
+.lab__ui { position: relative; display: grid; justify-items: center; text-align: center; margin-top: -18px; }
+.lab__count { margin: 0; font: 600 0.8rem/1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
+.lab__say { margin: 8px 0 0; min-height: 3.2em; max-width: 44ch; font: 500 clamp(1.05rem, 1.5vw, 1.3rem)/1.5 var(--font-display); text-wrap: balance; }
+.lab__ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+.lab__ideas button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 1rem/1.2 var(--font-display); color: #fff; background: rgba(30, 30, 47, 0.72);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.38);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, scale 0.15s;
+}
+.lab__ideas button::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.lab__ideas button:hover { box-shadow: inset 0 0 0 1.5px var(--yellow); color: var(--yellow); }
+.lab__ideas button:active { scale: 0.97; }
+.lab__ideas button[aria-pressed="true"] { background: var(--cyan); color: #1f0b1a; box-shadow: 0 0 26px -4px rgba(35, 255, 222, 0.7); }
+.lab__ideas button[aria-pressed="true"]::before { background: currentColor; }
+.lab button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.lab__corner { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: flex-end; pointer-events: none; }
+.lab__cta { margin: 18px 0 0; visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity 0.5s 0.5s, translate 0.5s 0.5s var(--ease), visibility 0s 1s; }
+.lab__cta.is-on { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.5s 0.5s, translate 0.5s 0.5s var(--ease), visibility 0s; }
+/* Kept clear of the caption, bottom right of the picture */
+.lab__pause { pointer-events: auto; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--muted); font: 500 0.85rem/1 var(--font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.lab__pause:hover { color: var(--yellow); }
+.lab__pause[aria-pressed="true"] { color: var(--cyan); }
+@media (max-width: 700px) {
+  .lab__stage { height: min(112vw, 460px); }
+  .lab__corner { top: 6px; bottom: auto; }
+  .lab__ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .lab__ideas button { padding: 0 10px; font-size: 0.95rem; }
+}
+@media (prefers-reduced-motion: reduce) { .lab *, .lab *::before { transition: none !important; } }
