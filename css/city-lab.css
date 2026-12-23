@@ -62,7 +62,7 @@
   .lab__ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
   .lab__ideas button { padding: 6px 12px; min-height: 56px; font-size: 0.92rem; gap: 8px; }
   .lab__ideas button::before { flex: none; }
-  .lab__words { min-height: 9.4em; }
+  .lab__words { min-height: 8em; }
 }
 /* Preview-only bar for comparing the designs */
 .lab__designs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: fit-content; margin: 14px 0; padding: 6px; border: 1px dashed rgba(255, 248, 123, 0.5); border-radius: 26px; }

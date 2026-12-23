@@ -121,7 +121,7 @@ export function createPlanet(canvas, { calm, onLost, onEgg }) {
     cars.forEach((c, i) => { at(c, t * 0.32 + (i < 5 ? 0 : Math.PI) + (i % 5) * 0.133, 0.4, RAIL); });
     tuks.forEach((c, i) => { at(c, Q * 2 + Math.sin(t * 0.25 + i * 2.1) * 0.62, 0.2 + i * 0.085, 0.02); });
     sats.forEach((m, i) => { at(m, Q * 3 + Math.sin(t * 0.5 + i * 0.7) * 0.7, -0.4 + i * 0.12, 2.5 + (i % 3) * 0.45); });
-    const o = t * 0.16 + 0.9; moon.position.set(Math.cos(o) * 2.2 + (S.camera.aspect < 1.25 ? 3.4 : 8.5), 9.4 + Math.sin(o) * 0.6, -1); moon.rotation.y = t * 0.3;
+    const o = t * 0.16 + 0.9; moon.position.set(Math.cos(o) * 2.2 + (S.camera.aspect < 1.25 ? -2.6 : 8.5) /* left on phones, clear of the pause button */, 9.4 + Math.sin(o) * 0.6, -1); moon.rotation.y = t * 0.3;
     orbiter.visible = egg > 0.02;
     const q = t * 0.9; orbiter.position.set(Math.cos(q) * 8.6, 3.4 + Math.sin(q) * 7.2, 4); orbiter.rotation.z = q + Q; orbiter.scale.setScalar(1.1 * egg);
     return Math.abs(turnTo - turn) > 0.002 || Math.abs(eggTo - egg) > 0.01 || ORDER.some((id, i) => Math.abs((pick === id ? 1 : 0) - grow[i]) > 0.01);
