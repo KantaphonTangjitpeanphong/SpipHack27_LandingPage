@@ -36,6 +36,7 @@ if (lab && supported()) {
   const cta = lab.querySelector("[data-lab-cta]");
   const pause = lab.querySelector("[data-lab-pause]");
   const canvas = lab.querySelector("canvas");
+  const cards = [...(lab.parentElement.querySelectorAll("dl > div"))]; // same order as the buttons
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const on = new Set();
   let scene = null;
@@ -46,6 +47,7 @@ if (lab && supported()) {
 
   const show = (last) => {
     buttons.forEach((b) => b.setAttribute("aria-pressed", String(on.has(b.dataset.idea))));
+    cards.forEach((c, i) => c.classList.toggle("is-lit", on.has(buttons[i]?.dataset.idea)));
     const all = on.size === buttons.length;
     count.textContent = `${on.size} of ${buttons.length} ideas on`;
     say.textContent = all ? SAY.all : last ? SAY[last] : on.size ? SAY[[...on].pop()] : SAY.start;

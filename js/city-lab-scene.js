@@ -193,10 +193,20 @@ export function createCity(canvas, { calm, onLost }) {
   /* ---------- Landmarks: Wat Arun, the pixel tower, Rama VIII Bridge ---------- */
   const landmarks = new THREE.Group();
   scene.add(landmarks);
-  const inkMat = new THREE.MeshBasicMaterial({ color: C.ink });
-  const lineSets = new Map(), solids = [];
+  const wallMat = shader(
+    "varying vec3 vW; varying vec3 vN; void main(){ vW=position; vN=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+    `varying vec3 vW; varying vec3 vN; void main(){
+      float light=0.5+0.5*dot(normalize(vN),normalize(vec3(-0.5,0.55,0.65)));
+      float high=clamp(vW.y/12.0,0.0,1.0);
+      vec3 col=mix(c_ink,mix(c_g1,c_g2,high*0.6),light*light*0.62);
+      col+=mix(c_g3,c_sand,high)*uSun*light*0.2;
+      gl_FragColor=vec4(col,1.0); }`);
+  const lineSets = new Map(), solids = [], normals = [];
   function solid(geometry, matrix, colour, angle = 30) {
-    solids.push(...geometry.toNonIndexed().applyMatrix4(matrix).attributes.position.array);
+    const flat = geometry.toNonIndexed().applyMatrix4(matrix);
+    flat.computeVertexNormals();
+    solids.push(...flat.attributes.position.array);
+    normals.push(...flat.attributes.normal.array);
     const lines = new THREE.EdgesGeometry(geometry, angle).applyMatrix4(matrix);
     if (!lineSets.has(colour)) lineSets.set(colour, []);
     lineSets.get(colour).push(...lines.attributes.position.array);
@@ -239,7 +249,8 @@ export function createCity(canvas, { calm, onLost }) {
   // All landmark walls become one mesh, so they cost a single draw call
   const walls = new THREE.BufferGeometry();
   walls.setAttribute("position", new THREE.Float32BufferAttribute(solids, 3));
-  landmarks.add(new THREE.Mesh(walls, inkMat));
+  walls.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+  landmarks.add(new THREE.Mesh(walls, wallMat));
   const lineMats = [];
   lineSets.forEach((pos, colour) => {
     const g = new THREE.BufferGeometry();

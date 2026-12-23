@@ -48,9 +48,12 @@
 .lab__cta { margin: 18px 0 0; visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity 0.5s 0.5s, translate 0.5s 0.5s var(--ease), visibility 0s 1s; }
 .lab__cta.is-on { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.5s 0.5s, translate 0.5s 0.5s var(--ease), visibility 0s; }
 /* Kept clear of the caption, bottom right of the picture */
-.lab__pause { pointer-events: auto; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--muted); font: 500 0.85rem/1 var(--font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.lab__pause { pointer-events: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(31, 11, 26, 0.72); color: #fff; font: 500 0.85rem/1 var(--font-body); cursor: pointer; }
 .lab__pause:hover { color: var(--yellow); }
 .lab__pause[aria-pressed="true"] { color: var(--cyan); }
+/* The matching subtheme below lights up with its button */
+.subthemes dl > div { transition: border-color 0.4s, background 0.4s; }
+.subthemes dl > div.is-lit { border-top-color: var(--cyan); background: rgba(35, 255, 222, 0.08); }
 @media (max-width: 700px) {
   .lab__stage { height: min(112vw, 460px); }
   .lab__corner { top: 6px; bottom: auto; }
