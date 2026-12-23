@@ -26,7 +26,7 @@ const RIVER = 3.3;                                // half its width
 const GLSL_RIVER = "float riverX(float z){ return 6.0*sin(z*0.1)-2.0; }";
 const GLSL_HASH = "float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }";
 
-export function createCity(canvas, { calm, onLost }) {
+export function createCity(canvas, { calm, onLost, onEgg = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
@@ -420,10 +420,41 @@ export function createCity(canvas, { calm, onLost }) {
   sun.renderOrder = -1;
   camera.add(sun);
 
+  /* ---------- Easter eggs: sunglasses for the sun, lanterns from Wat Arun ---------- */
+  const shades = new THREE.Group();
+  for (const s of [-1, 1]) {
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.27, 24), new THREE.MeshBasicMaterial({ color: C.ink, depthTest: false, transparent: true }));
+    lens.scale.y = 0.72; lens.position.x = s * 0.33;
+    const shine = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.22), new THREE.MeshBasicMaterial({ color: C.cyan, depthTest: false, transparent: true }));
+    shine.rotation.z = -0.6; shine.position.x = s * 0.33 - 0.06;
+    shades.add(lens, shine);
+  }
+  const bridge = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.07), new THREE.MeshBasicMaterial({ color: C.ink, depthTest: false, transparent: true }));
+  bridge.position.y = 0.11; shades.add(bridge);
+  shades.position.set(0, 0.42, 0.01);
+  shades.children.forEach((c) => { c.renderOrder = -0.5; });
+  shades.visible = false; sun.add(shades);
+  const egg = { lanterns: { value: 0 }, want: 0 };
+  mover(new THREE.CylinderGeometry(0.2, 0.15, 0.42, 8), new THREE.MeshBasicMaterial({ color: C.sand }), 46, () => egg.lanterns.value, (i, t, p, r, s) => {
+    const rise = ((t * (0.5 + (i % 5) * 0.09) + i * 2.31) % 15);
+    p.set(TEMPLE.x + Math.sin(i * 2.4) * (1.5 + rise * 0.7) + Math.sin(t * 0.5 + i) * 0.4, 2 + rise, TEMPLE.z + Math.cos(i * 2.4) * (1.5 + rise * 0.5));
+    s.setScalar(Math.min(1, (15 - rise) / 3));
+  });
+  const spot = new THREE.Vector3();
+  function tap(ev) {
+    const box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
+    const near = (px) => { spot.project(camera); return Math.hypot((spot.x + 1) / 2 * box.width - x, (1 - spot.y) / 2 * box.height - y) < px; };
+    spot.set(TEMPLE.x, 3.2, TEMPLE.z);
+    if (near(box.height * 0.13)) { egg.want = egg.want ? 0 : 1; if (egg.want) onEgg("lanterns"); wake(); return; }
+    sun.getWorldPosition(spot);
+    if (near(box.height * 0.2)) { shades.visible = !shades.visible; if (shades.visible) onEgg("sun"); wake(); }
+  }
+
   /* ---------- Camera, input, size ---------- */
   let drag = 0, dragTo = 0, held = null, dist = 50;
   canvas.addEventListener("pointerdown", (ev) => { held = { x: ev.clientX, from: dragTo }; canvas.setPointerCapture(ev.pointerId); });
   canvas.addEventListener("pointermove", (ev) => { if (held) { dragTo = held.from - (ev.clientX - held.x) * 0.006; wake(); } });
+  canvas.addEventListener("pointerup", (ev) => { if (held && Math.abs(ev.clientX - held.x) < 8) tap(ev); });
   for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => { held = null; });
 
   let ratio = Math.min(window.devicePixelRatio || 1, 1.75), narrow = false;
@@ -459,6 +490,7 @@ export function createCity(canvas, { calm, onLost }) {
     let busy = step(U.uRise, 1, jump || dt / 1.9);
     for (const id of IDEAS) busy = step(level[id], want[id], jump || dt / 1.7) || busy;
     busy = step(U.uSun, IDEAS.reduce((n, id) => n + want[id], 0) / 4, jump || dt / 2.4) || busy;
+    busy = step(egg.lanterns, egg.want, jump || dt / 1.5) || busy;
     if (Math.abs(dragTo - drag) > 0.0005) { drag += (dragTo - drag) * (jump || 1 - Math.exp(-dt * 9)); busy = true; }
 
     pops.forEach((f) => f());

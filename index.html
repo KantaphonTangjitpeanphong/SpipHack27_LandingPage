@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Kanit:wght@400;500;600;700;800&family=Roboto+Mono:wght@500;600&family=Yellowtail&display=swap">
   <link rel="stylesheet" href="css/site.css?v=20">
   <link rel="stylesheet" href="css/scroll.css?v=1">
-  <link rel="stylesheet" href="css/city-lab.css?v=1">
+  <link rel="stylesheet" href="css/city-lab.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -161,20 +161,21 @@
         </div>
         <section class="subthemes" aria-labelledby="subthemes-title">
           <h3 id="subthemes-title">Explore the subthemes</h3>
-          <!-- ★ 3D CITY (js/city-lab.js, Three.js). Hidden until the script knows the browser can show it.
-               The words under each idea are in js/city-lab.js, SAY. -->
+          <!-- ★ 3D BLOCK, three designs to compare (js/city-lab.js, Three.js). Hidden until the script knows the browser can show it.
+               The questions come from the list below; other wording is in js/city-lab.js, DESIGNS. -->
           <div class="lab" data-lab hidden>
+            <nav class="lab__designs" data-lab-designs aria-label="Compare designs (preview only)" hidden><span>Preview</span><a href="?design=1#subthemes-title" data-design="1">1. Living city</a><a href="?design=2#subthemes-title" data-design="2">2. Tiny planet</a><a href="?design=3#subthemes-title" data-design="3">3. Ideas in light</a></nav>
             <div class="lab__stage"><canvas class="lab__canvas" aria-hidden="true"></canvas>
               <div class="wrap lab__corner"><button class="lab__pause" type="button" data-lab-pause aria-pressed="false">Pause motion</button></div>
             </div>
             <div class="lab__ui">
-              <p class="lab__count" data-lab-count>0 of 4 ideas on</p>
-              <p class="lab__say" data-lab-say aria-live="polite">This is the city today. Tap an idea to change it.</p>
-              <div class="lab__ideas" role="group" aria-label="Reimagine this city">
-                <button type="button" data-idea="health" aria-pressed="false">Health</button>
-                <button type="button" data-idea="green" aria-pressed="false">Sustainability</button>
-                <button type="button" data-idea="move" aria-pressed="false">Mobility</button>
-                <button type="button" data-idea="tech" aria-pressed="false">Future Tech</button>
+              <p class="lab__count" data-lab-count>0 of 4 subthemes on</p>
+              <div class="lab__words" aria-live="polite"><p class="lab__say" data-lab-say></p><p class="lab__note" data-lab-note></p></div>
+              <div class="lab__ideas" role="group" aria-label="Subthemes">
+                <button type="button" data-idea="health" aria-pressed="false">Health &amp; Wellbeing</button>
+                <button type="button" data-idea="green" aria-pressed="false">Sustainability &amp; Environment</button>
+                <button type="button" data-idea="move" aria-pressed="false">Mobility &amp; Urban Living</button>
+                <button type="button" data-idea="tech" aria-pressed="false">Future Technology</button>
               </div>
               <p class="lab__cta" data-lab-cta><a class="btn btn--primary" href="timeline.html#faq-register" data-register>Register your team <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></p>
             </div>
@@ -442,7 +443,7 @@
 
   <script src="js/site.js?v=8"></script>
   <script src="js/notify.js"></script>
-  <script type="module" src="js/city-lab.js?v=1"></script>
+  <script type="module" src="js/city-lab.js?v=2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
   position: relative;
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  height: clamp(400px, 46vw, 640px);
+  height: clamp(340px, 46vw, min(640px, 58vh));
 }
 /* Sunset glow behind the city. It grows with every idea that is switched on. */
 .lab__stage::before {
@@ -26,7 +26,9 @@
 .lab__canvas:active { cursor: grabbing; }
 .lab__ui { position: relative; display: grid; justify-items: center; text-align: center; margin-top: -18px; }
 .lab__count { margin: 0; font: 600 0.8rem/1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
-.lab__say { margin: 8px 0 0; min-height: 3.2em; max-width: 44ch; font: 500 clamp(1.05rem, 1.5vw, 1.3rem)/1.5 var(--font-display); text-wrap: balance; }
+.lab__words { min-height: 6.6em; }
+.lab__note { margin: 6px auto 0; max-width: 56ch; color: var(--yellow); font-size: 0.98rem; line-height: 1.5; }
+.lab__say { margin: 8px auto 0; max-width: 50ch; font: 500 clamp(1.05rem, 1.5vw, 1.3rem)/1.5 var(--font-display); text-wrap: balance; }
 .lab__ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
 .lab__ideas button {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -55,9 +57,23 @@
 .subthemes dl > div { transition: border-color 0.4s, background 0.4s; }
 .subthemes dl > div.is-lit { border-top-color: var(--cyan); background: rgba(35, 255, 222, 0.08); }
 @media (max-width: 700px) {
-  .lab__stage { height: min(112vw, 460px); }
+  .lab__stage { height: clamp(300px, 104vw, min(440px, 54vh)); }
   .lab__corner { top: 6px; bottom: auto; }
   .lab__ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-  .lab__ideas button { padding: 0 10px; font-size: 0.95rem; }
+  .lab__ideas button { padding: 6px 12px; min-height: 56px; font-size: 0.92rem; gap: 8px; }
+  .lab__ideas button::before { flex: none; }
+  .lab__words { min-height: 9.4em; }
 }
+/* Preview-only bar for comparing the designs */
+.lab__designs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: fit-content; margin: 14px 0; padding: 6px; border: 1px dashed rgba(255, 248, 123, 0.5); border-radius: 26px; }
+.lab__designs[hidden] { display: none; }
+.lab__designs span { padding: 0 6px 0 12px; font: 600 0.75rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--yellow); }
+.lab__designs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: #fff; font: 500 0.92rem/1 var(--font-display); text-decoration: none; }
+.lab__designs a:hover { color: var(--yellow); }
+.lab__designs a[aria-current] { background: var(--yellow); color: #1f0b1a; }
+.lab a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+/* Easter egg: hack mode. A slow colour drift, no flashing. */
+.lab.is-hacked .lab__canvas { animation: lab-hack 9s linear; }
+@keyframes lab-hack { to { filter: hue-rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .lab.is-hacked .lab__canvas { animation: none; filter: hue-rotate(150deg); } }
 @media (prefers-reduced-motion: reduce) { .lab *, .lab *::before { transition: none !important; } }
