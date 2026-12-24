@@ -374,7 +374,7 @@ export function paintSpip(ctx, w, h, seal) {
   ctx.fillStyle = shade; ctx.beginPath(); ctx.moveTo(X(0.06), Y(4.6)); ctx.lineTo(X(0.09), Y(4.82)); ctx.lineTo(X(0.2), Y(4.82)); ctx.lineTo(X(0.23), Y(4.6)); ctx.fill();
   bays.forEach(([a, b], bay) => {
     for (let f = 0; f < 5; f++) {
-      const y = 1.98 + f * 0.485; 
+      const y = 1.98 + f * 0.485;
       rect(a - 0.012, y - 0.06, b + 0.012, y, "#ffffff"); rect(a - 0.012, y - 0.09, b + 0.012, y - 0.06, "#77778c"); // ledge and its shadow
       rect(a, y + 0.17, b, y + 0.38, blue);
       for (let j = 0; j <= 9; j++) rect(a + (b - a) * j / 9 - 0.0022, y + 0.17, a + (b - a) * j / 9 + 0.0022, y + 0.38, gold);

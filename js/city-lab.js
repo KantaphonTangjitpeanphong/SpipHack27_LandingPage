@@ -10,7 +10,7 @@
    If the browser has no WebGL 2, data saver is on, or anything fails,
    the 3D block stays hidden and the subtheme text is all there is.
    ================================================================= */
-const DEFAULT_DESIGN = "1";
+const DEFAULT_DESIGN = "bangkok";
 
 /* ▼▼▼ ★ TEXT: EDIT HERE. Subtheme names and questions come from index.html. ▼▼▼ */
 const DESIGNS = {
@@ -22,9 +22,9 @@ const DESIGNS = {
     move: "Trains, boats and safer streets get everyone moving.",
     tech: "Drones, data links and smart buildings light up the skyline.",
   },
-  // Local experiment, shown only at ?city=bangkok: Living city with real Bangkok detail and the SPIP campus
+  // Detailed Living City, with Bangkok landmarks and the SPIP campus
   bangkok: {
-    name: "Bangkok", load: () => import("./city-lab-bangkok.js?v=6").then((m) => m.createCity), stack: true,
+    name: "Bangkok", load: () => import("./city-lab-bangkok.js?v=7").then((m) => m.createCity), stack: true,
     start: "This is Bangkok today. Tap a subtheme to change it.",
     health: "Parks, palms and roof gardens grow, and the riverside fills with runners.",
     green: "Solar roofs and wind power switch on. The smog lifts, the river clears and the lotus comes back.",
@@ -94,7 +94,10 @@ if (lab && quiet && supported()) {
   const canvas = lab.querySelector("canvas");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const asked = new URLSearchParams(location.search).get("design");
-  const key = params.get("city") === "bangkok" ? "bangkok" : /^[123]$/.test(asked ?? "") ? asked : DEFAULT_DESIGN;
+  const city = params.get("city");
+  const key = city === "bangkok" ? "bangkok"
+    : city === "original" ? "1"
+    : /^[123]$/.test(asked ?? "") ? asked : DEFAULT_DESIGN;
   const design = DESIGNS[key];
   const on = new Set(), seen = new Set();
   let scene = null;

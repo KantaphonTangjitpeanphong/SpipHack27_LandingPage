@@ -24,6 +24,13 @@ const wrap = (v, n) => ((v % n) + n) % n;
 const GLSL_HELP = `
 float riverX(float z){ return 6.0*sin(z*0.1)-2.0; }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+// Keep the city's silhouettes readable in cool twilight. Each theme
+// restores a quarter of the missing colour, including the brightest signs.
+vec3 twilight(vec3 col, float accent){
+  float light=dot(col,vec3(0.2126,0.7152,0.0722));
+  vec3 slate=light*vec3(0.87,0.90,1.04)*(1.0-0.20*smoothstep(0.28,0.95,light));
+  return mix(slate,col,mix(0.34,1.0,max(uBloom,accent)));
+}
 // Smog sits low until the city is cleaned up; the edge of the city fades into the night
 vec3 air(vec3 col, vec3 w, float shine){
   col=mix(col,c_bronze*0.5,(1.0-uGreen)*smoothstep(6.5,0.0,w.y)*0.34*(1.0-shine*0.75));
@@ -47,7 +54,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
 
   // Every shader reads the same clock and idea levels (0 = off, 1 = on)
   const U = {
-    uTime: { value: 0 }, uRise: { value: 0 }, uSun: { value: 0 }, uAll: { value: 0 },
+    uBloom: { value: 0 }, uTime: { value: 0 }, uRise: { value: 0 }, uSun: { value: 0 }, uAll: { value: 0 },
     uHealth: { value: 0 }, uGreen: { value: 0 }, uMove: { value: 0 }, uTech: { value: 0 },
   };
   const colours = Object.fromEntries(["g1", "g2", "g3", "g4", "night", "ink", "bronze", "cyan", "yellow", "sand", "sage"].map((k) => [`c_${k}`, { value: new THREE.Color(C[k]) }]));
@@ -92,8 +99,13 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
         shine=pane*step(1.0-mix(0.34,0.62,uTech),hash(id+11.0))*0.95;
         col=mix(mix(col,c_night*0.7,pane*0.75),lamp,shine);
       } else col=mix(col,vC*1.06,shine);
-      gl_FragColor=vec4(air(col,vW,shine),1.0);
+      gl_FragColor=vec4(air(twilight(col,0.0),vW,shine),1.0);
     }`);
+
+  // New features and the school retain their own palette against the muted city.
+  // Share the shader and animation uniforms, overriding only the colour level.
+  const accentPaint = paint.clone();
+  accentPaint.uniforms = { ...uniforms, uBloom: { value: 1 } };
 
   /* ---------- Pop: many copies of one shape that grow in one after another ---------- */
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p3 = new THREE.Vector3(), s3 = new THREE.Vector3(), tint = new THREE.Color();
@@ -187,7 +199,9 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
         col+=mix(c_g4,c_sand,0.5)*streak*(0.12+0.3*uSun);
         col+=mix(c_bronze,c_cyan,uGreen)*smoothstep(3.12,3.28,d)*0.6;
       }
-      gl_FragColor=vec4(col,(1.0-smoothstep(21.0,31.0,r))*smoothstep(0.0,1.0,uRise*2.0));
+      // Let the restored river, park and street lights lead the surroundings.
+      float localColour=d<3.3?uGreen:max(side*uHealth,uMove*edge(0.5,near,gw));
+      gl_FragColor=vec4(twilight(col,localColour),(1.0-smoothstep(21.0,31.0,r))*smoothstep(0.0,1.0,uRise*2.0));
     }`, { transparent: true }));
   scene.add(ground);
 
@@ -301,7 +315,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
           col=mix(col,neon,(1.0-smoothstep(0.015,0.05,rim))*(0.35+0.65*uTech));
         }
       }
-      gl_FragColor=vec4(air(col,vW,shine),1.0);
+      gl_FragColor=vec4(air(twilight(col,0.0),vW,shine),1.0);
     }`);
   pop(buildingGeo, buildingMat, blocks.map((b) => ({ x: b.x, y: 0, z: b.z, sx: b.w, sy: b.h, sz: b.dp, d: order(b.x, b.z) })), rise, { grow: "up", spread: 0.55 });
   pop(B.roofKit(), paint, clutter, rise, { spread: 0.7 });
@@ -310,9 +324,9 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
   const bright = [C.g3, C.g4, C.yellow, C.cyan, C.g2, C.sand, C.sage];
   const fronts = shops.filter((b) => b.face === 1);
   pop(new THREE.BoxGeometry(1, 0.03, 0.26).rotateX(0.42), paintBox(0.16), fronts.map((b) => ({ x: b.x, y: 0.4, z: b.z + b.dp / 2 + 0.11, sx: b.w * 0.94, sy: 1, sz: 1, c: pick(bright), d: order(b.x, b.z) })), rise);
-  function paintBox(glow) { // a plain shape that takes its colour from each copy
-    const mat = paint.clone();
-    mat.uniforms = uniforms;
+  function paintBox(glow, base = paint) { // a plain shape that takes its colour from each copy
+    const mat = base.clone();
+    mat.uniforms = base.uniforms;
     mat.vertexShader = mat.vertexShader.replace("attribute vec3 aCol; attribute float aGlow;", `const vec3 aCol=vec3(1.0); const float aGlow=${glow.toFixed(2)};`);
     return mat;
   }
@@ -330,7 +344,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
       float flip=step(0.5,hash(floor(vW.xz*5.0)));
       float rim=step(0.44,abs(vL.x))+step(0.96,vL.y)+step(vL.y,0.04);
       vec3 col=mix(mix(vC*0.3,vC,max(ink,min(rim,1.0))),mix(vC*0.92,c_ink,ink),flip)*(0.82+0.3*uTech);
-      gl_FragColor=vec4(air(col,vW,0.95),1.0); }`), signs, rise);
+      gl_FragColor=vec4(air(twilight(col,uTech*0.65),vW,0.95),1.0); }`), signs, rise);
 
   /* ---------- Landmarks ---------- */
   const landmarks = new THREE.Group();
@@ -383,14 +397,14 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
       col=mix(col,mix(mix(c_bronze,c_sand,0.8),n>0.8?c_cyan:(n>0.55?c_yellow:c_g2),uTech),lit*step(abs(u),0.4)*step(0.18,vL.y)*step(vL.y,0.86));
       col=mix(col,rim,max(step(0.46,abs(u)),step(0.93,vL.y))*(0.45+0.35*uTech));
       if(vN.y>0.5) col=mix(c_night,rim,0.55);
-      gl_FragColor=vec4(air(col,vW,lit),1.0); }`), pixels, rise, { grow: "up", spread: 0.5 });
+      gl_FragColor=vec4(air(twilight(col,0.0),vW,lit),1.0); }`), pixels, rise, { grow: "up", spread: 0.5 });
   pop(box, paintBox(0.05), [{ x: TOWER.x, y: 0, z: TOWER.z, sx: 1.12, sy: TOWER_H - 0.1, sz: 1.12, c: blend(C.ink, C.g2, 0.3), d: 0 }], rise, { grow: "up" });
 
   /* ---------- SPIP ---------- */
   const spip = new THREE.Group();
   spip.position.set(SPIP.x, 0, SPIP.z); spip.scale.setScalar(SPIP.s); spip.rotation.y = SPIP.turn;
   landmarks.add(spip);
-  spip.add(new THREE.Mesh(B.spipCampus(), paint));
+  spip.add(new THREE.Mesh(B.spipCampus(), accentPaint));
   const board = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return { ctx: c.getContext("2d"), t, w, h }; };
   const front = board(lite ? 768 : 1536, lite ? 1024 : 2048), screenArt = board(1024, 356);
   const withMap = (map, v, f) => shader(v, `uniform sampler2D uMap;\n${f}`, { uniforms: { ...uniforms, uMap: { value: map } } });
@@ -416,7 +430,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
   // "SPIP" in blocks by the gate
   stand.box(3.2, 0.1, 0.4, 0.3, 0.05, 3.1, C.g3, { glow: 0.5 });
   for (const [x, y] of B.SPIP_DOTS) stand.box(0.15, 0.15, 0.18, 0.3 + x * 0.163, 0.15 + y * 0.163, 3.1, C.white, { glow: 0.92 });
-  spip.add(led, new THREE.Mesh(stand.build(), paint));
+  spip.add(led, new THREE.Mesh(stand.build(), accentPaint));
   const art = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = new URL(`../assets/logo/${src}`, import.meta.url).href; });
   const paintBoards = (seal, logo) => {
     B.paintSpip(front.ctx, front.w, front.h, seal);
@@ -554,14 +568,14 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
     for (let i = 0; i < a.count; i++) { const n = 1 + 0.16 * Math.sin(a.getX(i) * 13 + a.getY(i) * 9) * Math.cos(a.getZ(i) * 11); a.setXYZ(i, a.getX(i) * n, a.getY(i) * n + 1.05, a.getZ(i) * n); }
     crown.computeVertexNormals();
   }
-  pop(crown, paintBox(0.1), trees.map((t) => ({ ...t, sx: t.s, sy: t.s * 1.15, sz: t.s })), health);
+  pop(crown, paintBox(0.1, accentPaint), trees.map((t) => ({ ...t, sx: t.s, sy: t.s * 1.15, sz: t.s })), health);
   pop(new THREE.CylinderGeometry(0.06, 0.09, 0.7, 5).translate(0, 0.35, 0), new THREE.MeshBasicMaterial({ color: C.bronze }), trees.map(({ c, ...t }) => ({ ...t, sx: t.s, sy: t.s, sz: t.s })), health);
-  pop(B.palm(), paint, palms, health);
-  pop(new THREE.IcosahedronGeometry(1, 0), paintBox(0.35), flowers, health);
+  pop(B.palm(), accentPaint, palms, health);
+  pop(new THREE.IcosahedronGeometry(1, 0), paintBox(0.35, accentPaint), flowers, health);
   const gate = [[-3.7, 3.3, 1.25], [-3.3, 2.7, 0.95], [5.0, 3.5, 1.2], [1.95, 3.35, 0.9]].map(([x, z, s]) => { const [a, b] = onCampus(x, z); return { x: a, y: 0, z: b, ry: x, ...same(s), d: 0.5 }; });
-  pop(B.palm(), paint, gate, rise); // the palms from the SPIP Hack poster are always there
+  pop(B.palm(), accentPaint, gate, rise); // the palms from the SPIP Hack poster are always there
   const loopZ = (v) => wrap(v + 22, 44) - 22;
-  mover(human, paint, 40, health, (i, t, p, r, s) => {
+  mover(human, accentPaint, 40, health, (i, t, p, r, s) => {
     const side = i % 2 ? 1 : -1, z = loopZ(i * 4.1 + side * t * (0.7 + (i % 5) * 0.12));
     p.set(riverX(z) + side * (4.35 + (i % 3 - 1) * 0.18), 0.02 + Math.abs(Math.sin(t * 6 + i)) * 0.06, z); s.setScalar(1.15);
   }, (i) => bright[i % bright.length]);
@@ -589,7 +603,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
   const lotus = [];
   for (let i = 0; i < 110; i++) { const z = between(-20, 20), side = rand() < 0.5 ? -1 : 1; lotus.push({ x: riverX(z) + side * between(2.35, 3.1), y: 0.02, z, ry: rand() * 6, ...same(between(0.1, 0.2)), d: order(0, z) }); }
   const pad = B.kit().tube(1, 1, 0.12, 0, 0, 0, C.sage, { n: 8, glow: 0.2 }).add(new THREE.ConeGeometry(0.42, 0.7, 6), C.g2, { at: [0.2, 0.42, 0], glow: 0.55 }).build();
-  pop(pad, paint, lotus, green);
+  pop(pad, accentPaint, lotus, green);
 
   const puff = document.createElement("canvas");
   puff.width = puff.height = 64;
@@ -615,7 +629,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
   pop(box, railMat, deck, move);
   pop(box, new THREE.MeshBasicMaterial({ color: C.cyan }), deck.flatMap((d) => [-0.46, 0.46].map((o) => ({ ...d, z: RAIL_Z + o, y: 2.48, sy: 0.06, sz: 0.04 }))), move);
   pop(box, new THREE.MeshBasicMaterial({ color: C.grey }), deck.flatMap((d) => [-0.31, -0.11, 0.11, 0.31].map((o) => ({ ...d, z: RAIL_Z + o, y: 2.5, sy: 0.03, sz: 0.025 }))), move);
-  pop(B.btsStation(), paint, [{ x: STATION_X, y: 0, z: RAIL_Z, ...same(1), d: 0.62 }], move, { spread: 0.7 });
+  pop(B.btsStation(), accentPaint, [{ x: STATION_X, y: 0, z: RAIL_Z, ...same(1), d: 0.62 }], move, { spread: 0.7 });
   const carMat = shader(
     "varying vec3 vL; varying vec3 vN; void main(){ vL=position; vN=normal; gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.0); }",
     `varying vec3 vL; varying vec3 vN; void main(){ vec3 col=vec3(0.96);
@@ -639,7 +653,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
   };
   mover(B.longTail(), paint, 5, settled, sail(8.6, 0.45, 1.75, 0.95));
   mover(B.barge(), paint, 2, settled, sail(20, 0.16, 0.45, 0.85));
-  mover(B.expressBoat(), paint, 4, move, sail(11.3, 1.2, 1.1, 0.95));
+  mover(B.expressBoat(), accentPaint, 4, move, sail(11.3, 1.2, 1.1, 0.95));
 
   /* ---------- FUTURE TECH: data links, drones, beacon ---------- */
   const beacon = new THREE.Vector3(TOWER.x, TOWER_H, TOWER.z), glow = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
@@ -688,7 +702,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
       float y=vU.y*0.5+0.5;
       vec3 col=y>0.6?mix(c_sand,c_yellow,(y-0.6)/0.4):(y>0.3?mix(c_g4,c_sand,(y-0.3)/0.3):mix(c_g2,c_g4,y/0.3));
       float k=(0.7-y)*11.0; if(k>0.0&&fract(k)<0.16+k*0.055) a=0.0; // poster stripes
-      gl_FragColor=vec4(col,a*smoothstep(0.0,0.6,uRise)); }`, { transparent: true, depthWrite: false }));
+      gl_FragColor=vec4(twilight(col,0.45+0.55*uBloom),a*smoothstep(0.0,0.6,uRise)); }`, { transparent: true, depthWrite: false }));
   sun.renderOrder = -1;
   camera.add(sun);
 
@@ -711,7 +725,7 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
     s.setScalar(Math.min(1, (15 - up) / 3));
   });
   const krathong = B.kit().tube(0.13, 0.17, 0.07, 0, 0, 0, C.sage, { n: 8, glow: 0.3 }).tube(0.09, 0.05, 0.08, 0, 0.07, 0, C.g2, { n: 6, glow: 0.7 }).box(0.03, 0.14, 0.03, 0, 0.12, 0, C.yellow, { glow: 1 }).build();
-  mover(krathong, paint, 70, wish, (i, t, p) => { const z = loopZ(i * 2.7 + t * 0.35); p.set(riverX(z) + Math.sin(i * 5.3) * 2.7, 0.03, z); });
+  mover(krathong, accentPaint, 70, wish, (i, t, p) => { const z = loopZ(i * 2.7 + t * 0.35); p.set(riverX(z) + Math.sin(i * 5.3) * 2.7, 0.03, z); });
 
   /* ---------- Camera, input, size ---------- */
   /* Clicks: what is under the pointer? Each landmark has boxes that follow its shape [x, x, y, y, z, z];
@@ -817,6 +831,8 @@ export function createCity(canvas, { calm, onLost, onPlace = () => {}, tag = nul
     const on = IDEAS.reduce((n, id) => n + want[id], 0);
     let busy = step(U.uRise, 1, jump || dt / 1.9);
     for (const id of IDEAS) busy = step(level[id], want[id], jump || dt / 1.7) || busy;
+    // Follow the actual growth animation, including reversals and reduced motion.
+    U.uBloom.value = (smooth(health()) + smooth(green()) + smooth(move()) + smooth(tech())) / IDEAS.length;
     busy = step(U.uSun, on / 4, jump || dt / 2.4) || busy;
     busy = step(U.uAll, on === 4 ? 1 : 0, jump || dt / 2.6) || busy;
     busy = step(egg.lanterns, egg.want, jump || dt / 1.5) || busy;

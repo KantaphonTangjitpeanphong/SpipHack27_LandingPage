@@ -151,7 +151,7 @@ export function createQuietCity(canvas, { calm, onLost, onEgg, look = "dusk", mi
     #elif LOOK==1
       col=mix(mix(c_bronze,vec3(1.0),0.42),mix(c_cyan,c_g1,0.22),uGreen)+glint*mix(0.03,0.16,uGreen);
     #else
-      float ln=smoothstep(0.62,0.72,fract(v.z*0.5))*step(0.35,hash(floor(vec2(v.x*0.7+uTime*0.12,v.z*0.5)))); 
+      float ln=smoothstep(0.62,0.72,fract(v.z*0.5))*step(0.35,hash(floor(vec2(v.x*0.7+uTime*0.12,v.z*0.5))));
       col=mix(c_bronze*0.9,c_cyan,uGreen); a=ln*(1.0-smoothstep(14.0,30.0,r))*0.9;
     #endif`)));
   for (const s of [-1, 1]) scene.add(new THREE.Mesh(ribbon(s * (RIVER + 0.1), s * (RIVER + 2), 0.03), strip(`
