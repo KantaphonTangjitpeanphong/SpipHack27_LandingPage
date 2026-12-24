@@ -1,0 +1,131 @@
+/* "Reimagine this city": the interactive 3D block above the subthemes (js/city-lab.js) */
+.lab { --lab-on: 0; margin-top: 8px; }
+.lab[hidden] { display: none; }
+.lab__stage {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  height: clamp(340px, 46vw, min(640px, 58vh));
+}
+/* Sunset glow behind the city. It grows with every idea that is switched on. */
+.lab__stage::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(38% 46% at 50% 42%, rgba(250, 92, 21, 0.5), transparent 72%),
+    radial-gradient(62% 60% at 50% 46%, rgba(194, 71, 163, 0.5), transparent 74%);
+  opacity: calc(0.16 + var(--lab-on) * 0.84);
+  transition: opacity 1.6s var(--ease);
+}
+.lab__canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 0.9s ease;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 84%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 9%, #000 84%, transparent);
+}
+.lab.is-ready .lab__canvas { opacity: 1; }
+.lab__canvas:active { cursor: grabbing; }
+.lab__ui { position: relative; display: grid; justify-items: center; text-align: center; margin-top: -18px; }
+.lab__count { margin: 0; font: 600 0.8rem/1.4 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
+.lab__words { min-height: 6.6em; }
+.lab__note { margin: 6px auto 0; max-width: 56ch; color: var(--yellow); font-size: 0.98rem; line-height: 1.5; }
+.lab__say { margin: 8px auto 0; max-width: 50ch; font: 500 clamp(1.05rem, 1.5vw, 1.3rem)/1.5 var(--font-display); text-wrap: balance; }
+.lab__ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+.lab__ideas button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 600 1rem/1.2 var(--font-display); color: #fff; background: rgba(30, 30, 47, 0.72);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.38);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, scale 0.15s;
+}
+.lab__ideas button::before {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.lab__ideas button:hover { box-shadow: inset 0 0 0 1.5px var(--yellow); color: var(--yellow); }
+.lab__ideas button:active { scale: 0.97; }
+.lab__ideas button[aria-pressed="true"] { background: var(--cyan); color: #1f0b1a; box-shadow: 0 0 26px -4px rgba(35, 255, 222, 0.7); }
+.lab__ideas button[aria-pressed="true"]::before { background: currentColor; }
+.lab button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.lab__corner { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: flex-end; pointer-events: none; }
+.lab__cta { margin: 18px 0 0; visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity 0.5s 0.5s, translate 0.5s 0.5s var(--ease), visibility 0s 1s; }
+.lab__cta.is-on { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.5s 0.5s, translate 0.5s 0.5s var(--ease), visibility 0s; }
+/* Kept clear of the caption, bottom right of the picture */
+.lab__pause { pointer-events: auto; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(31, 11, 26, 0.72); color: #fff; font: 500 0.85rem/1 var(--font-body); cursor: pointer; }
+.lab__pause:hover { color: var(--yellow); }
+.lab__pause[aria-pressed="true"] { color: var(--cyan); }
+/* The matching subtheme below lights up with its button */
+.subthemes dl > div { transition: border-color 0.4s, background 0.4s; }
+.subthemes dl > div.is-lit { border-top-color: var(--cyan); background: rgba(35, 255, 222, 0.08); }
+@media (max-width: 700px) {
+  .lab__stage { height: clamp(300px, 104vw, min(440px, 54vh)); }
+  .lab__corner { top: 6px; bottom: auto; }
+  .lab__ideas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .lab__ideas button { padding: 6px 12px; min-height: 56px; font-size: 0.92rem; gap: 8px; }
+  .lab__ideas button::before { flex: none; }
+  .lab__words { min-height: 8em; }
+}
+/* Preview-only bar for comparing the designs */
+.lab__designs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; width: fit-content; margin: 14px 0; padding: 6px; border: 1px dashed rgba(255, 248, 123, 0.5); border-radius: 26px; }
+.lab__designs[hidden] { display: none; }
+.lab__designs span { padding: 0 6px 0 12px; font: 600 0.75rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--yellow); }
+.lab__designs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; color: #fff; font: 500 0.92rem/1 var(--font-display); text-decoration: none; }
+.lab__designs a:hover { color: var(--yellow); }
+.lab__designs a[aria-current] { background: var(--yellow); color: #1f0b1a; }
+.lab a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+/* Easter egg: hack mode. A slow colour drift, no flashing. */
+.lab.is-hacked .lab__canvas { animation: lab-hack 9s linear; }
+@keyframes lab-hack { to { filter: hue-rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .lab.is-hacked .lab__canvas { animation: none; filter: hue-rotate(150deg); } }
+@media (prefers-reduced-motion: reduce) { .lab *, .lab *::before { transition: none !important; } }
+
+/* The detailed Bangkok (?city=bangkok): a taller picture, and room for two buttons in the corner */
+.lab[data-design="bangkok"] .lab__stage { height: clamp(360px, 48vw, min(740px, 66vh)); }
+.lab[data-design="bangkok"] .lab__canvas {
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 4%, #000 86%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 4%, #000 86%, transparent);
+}
+.lab[data-design="bangkok"] .lab__corner { gap: 8px; top: 6px; bottom: auto; }
+.lab[data-design="bangkok"] .lab__stage { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.lab__tag {
+  position: absolute; left: 0; top: 0; margin: 0; max-width: min(220px, calc(100% - 16px)); width: max-content;
+  padding: 9px 14px 10px; border-radius: 12px; background: #fff; color: #1f0b1a; pointer-events: none;
+  font: 500 0.86rem/1.35 var(--font-body); text-align: center; text-wrap: balance;
+}
+.lab__tag[hidden] { display: none; }
+.lab__tag strong { display: block; color: inherit; font: 700 1rem/1.25 var(--font-display); }
+.lab__tag::after { content: ""; position: absolute; left: calc(50% + var(--tip, 0px) - 7px); bottom: -6px; width: 14px; height: 14px; background: inherit; rotate: 45deg; border-radius: 2px; }
+@media (max-width: 700px) {
+  .lab[data-design="bangkok"] .lab__stage { height: clamp(330px, 112vw, min(500px, 58vh)); }
+}
+
+/* ---------- Living city, quieter versions (js/city-quiet.js) ---------- */
+.lab--quiet .lab__stage::before { background: radial-gradient(56% 60% at 50% 50%, rgba(194, 71, 163, 0.34), transparent 74%); opacity: 0.7; }
+.lab--dusk .lab__stage::before { background: radial-gradient(60% 62% at 34% 56%, rgba(250, 92, 21, 0.34), rgba(194, 71, 163, 0.26) 45%, transparent 76%); opacity: 1; }
+.lab--quiet .lab__stage { height: clamp(220px, 46vw, min(600px, 56vh)); }
+.lab--quiet .lab__ui { margin-top: 0; }
+.lab--quiet .lab__words { min-height: 0; }
+.lab--quiet .lab__note { margin: 0 auto; min-height: 1.5em; font-size: 1.05rem; }
+.lab--quiet [hidden] { display: none; }
+.lab--row .lab__say { min-height: 3em; margin: 0 auto; }
+.lab--row .lab__ui { display: flex; flex-direction: column; align-items: center; }
+.lab--row .lab__ideas { order: -1; margin: 0 0 18px; }
+.lab--row .lab__say:empty { display: none; }
+/* The four official cards are the controls */
+.subthemes dl.is-picker { margin-top: 18px; }
+.subthemes dl.is-picker > div { position: relative; cursor: pointer; }
+.subthemes dl.is-picker > div:hover { border-top-color: var(--yellow); }
+.subthemes dl.is-picker button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.subthemes dl.is-picker button::after { content: ""; position: absolute; inset: 0; }
+.subthemes dl.is-picker button:focus-visible { outline: none; }
+.subthemes dl.is-picker button:focus-visible::after { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.subthemes dl.is-picker > div.is-lit { box-shadow: inset 0 0 0 1.5px var(--cyan); }
+.subthemes dl.is-picker > div.is-lit dt { color: var(--cyan); }
+/* Phones: the city stays in view while the four cards scroll under it */
+@media (max-width: 700px) and (min-height: 560px) {
+  body:where(:has(.lab--cards)) { overflow-x: clip; } /* hidden would stop the picture from staying in view */
+  .lab--cards { position: sticky; top: 66px; z-index: 5; margin: 0 calc(50% - 50vw); padding: 0 calc(50vw - 50%) 14px; background: linear-gradient(180deg, #1f0b1a calc(100% - 14px), transparent); }
+  .lab--cards .lab__stage { height: clamp(210px, 35vh, 300px); }
+  .lab--cards .lab__note { font-size: 0.98rem; }
+  .subthemes dl.is-picker button { scroll-margin-top: 420px; } /* keyboard focus stays clear of the picture */
+  .subthemes dl.is-picker { gap: 12px; margin-top: 4px; }
+}
